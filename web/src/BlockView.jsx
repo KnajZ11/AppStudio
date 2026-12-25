@@ -19,12 +19,24 @@ import {
 import { resolveBlockColors } from './theme';
 import TimerBlock from './TimerBlock';
 import {
-  NutritionDiaryBlock,
+  NutritionDateBlock,
+  NutritionDiaryMealsBlock,
+  NutritionDoctorBlock,
+  NutritionDoctorFooterBlock,
+  NutritionDaySummaryBlock,
+  NutritionFoodLogBlock,
+  NutritionLabsBlock,
+  NutritionMealSupplementsBlock,
+  NutritionNavBlock,
   NutritionPlateBlock,
-  NutritionProfileBlock,
-  NutritionRemindersBlock,
-  NutritionReportBlock,
+  NutritionProfileCardBlock,
+  NutritionRemindersFormBlock,
+  NutritionRemindersListBlock,
+  NutritionReportControlsBlock,
+  NutritionReportDocBlock,
+  NutritionResetBlock,
   NutritionSupplementsBlock,
+  NutritionSupplementsDayBlock,
 } from './nutrition';
 
 function targetIsValid(target, app) {
@@ -124,7 +136,7 @@ function contactsRows(props, mode) {
  * Отрисовка одного блока. Один и тот же компонент рисует холст в правке и предпросмотр.
  * mode: 'edit' | 'view'. В view кнопки/ссылки кликабельны, в edit — нет.
  */
-export default function BlockView({ block, app, mode = 'view', onNavigate, onPickImage }) {
+export default function BlockView({ block, app, page, mode = 'view', onNavigate, onPickImage }) {
   const def = BLOCKS[block.type];
   if (!def) return null;
   const props = block.props || {};
@@ -430,18 +442,42 @@ export default function BlockView({ block, app, mode = 'view', onNavigate, onPic
         </div>
       );
     }
+  } else if (block.type === 'nutritionNav') {
+    content = <NutritionNavBlock block={block} app={app} page={page} mode={mode} onNavigate={onNavigate} />;
+  } else if (block.type === 'nutritionDate') {
+    content = <NutritionDateBlock block={block} mode={mode} />;
   } else if (block.type === 'nutritionPlate') {
-    content = <NutritionPlateBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
-  } else if (block.type === 'nutritionDiary') {
-    content = <NutritionDiaryBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
+    content = <NutritionPlateBlock block={block} mode={mode} />;
+  } else if (block.type === 'nutritionFoodLog') {
+    content = <NutritionFoodLogBlock block={block} mode={mode} />;
+  } else if (block.type === 'nutritionMealSupplements') {
+    content = <NutritionMealSupplementsBlock block={block} mode={mode} />;
+  } else if (block.type === 'nutritionDaySummary') {
+    content = <NutritionDaySummaryBlock block={block} app={app} page={page} mode={mode} onNavigate={onNavigate} />;
+  } else if (block.type === 'nutritionDiaryMeals') {
+    content = <NutritionDiaryMealsBlock block={block} app={app} page={page} mode={mode} onNavigate={onNavigate} />;
   } else if (block.type === 'nutritionSupplements') {
-    content = <NutritionSupplementsBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
-  } else if (block.type === 'nutritionReminders') {
-    content = <NutritionRemindersBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
-  } else if (block.type === 'nutritionReport') {
-    content = <NutritionReportBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
-  } else if (block.type === 'nutritionProfile') {
-    content = <NutritionProfileBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
+    content = <NutritionSupplementsBlock block={block} mode={mode} />;
+  } else if (block.type === 'nutritionSupplementsDay') {
+    content = <NutritionSupplementsDayBlock block={block} mode={mode} />;
+  } else if (block.type === 'nutritionRemindersForm') {
+    content = <NutritionRemindersFormBlock block={block} mode={mode} />;
+  } else if (block.type === 'nutritionRemindersList') {
+    content = <NutritionRemindersListBlock block={block} mode={mode} />;
+  } else if (block.type === 'nutritionReportControls') {
+    content = <NutritionReportControlsBlock block={block} mode={mode} />;
+  } else if (block.type === 'nutritionReportDoc') {
+    content = <NutritionReportDocBlock block={block} mode={mode} />;
+  } else if (block.type === 'nutritionProfileCard') {
+    content = <NutritionProfileCardBlock block={block} mode={mode} />;
+  } else if (block.type === 'nutritionLabs') {
+    content = <NutritionLabsBlock block={block} mode={mode} />;
+  } else if (block.type === 'nutritionDoctor') {
+    content = <NutritionDoctorBlock block={block} mode={mode} />;
+  } else if (block.type === 'nutritionReset') {
+    content = <NutritionResetBlock block={block} mode={mode} />;
+  } else if (block.type === 'nutritionDoctorFooter') {
+    content = <NutritionDoctorFooterBlock block={block} mode={mode} />;
   } else if (block.type === 'divider') {
     content = (
       <div className="blk-inner">

@@ -45,7 +45,10 @@ function normalize(raw) {
 function loadState() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? normalize(JSON.parse(raw)) : emptyState();
+    if (!raw) return emptyState();
+    const parsed = normalize(JSON.parse(raw));
+    parsed.ui.selectedMeal = null;
+    return parsed;
   } catch (err) {
     console.warn('Чтение localStorage дневника питания:', err.message);
     return emptyState();

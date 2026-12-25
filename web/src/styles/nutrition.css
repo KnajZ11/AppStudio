@@ -1,11 +1,6 @@
 /* Доменные блоки «Питание»: дневник питания по протоколу. Стили ограничены .nutri. */
-.blk-nutritionPlate,
-.blk-nutritionDiary,
-.blk-nutritionSupplements,
-.blk-nutritionReminders,
-.blk-nutritionReport,
-.blk-nutritionProfile {
-  padding: 18px 16px;
+[class*="blk-nutrition"] {
+  padding: 7px 16px;
 }
 
 .nutri {
@@ -659,4 +654,22 @@
   .nutri-form-row { flex-wrap: wrap; }
   .nutri-form-row .nutri-field { min-width: 120px; }
   .nutri-plate-svg { width: 224px; height: 224px; }
+}
+
+.nutri-date-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nutri-report-doc-head {
+  padding: 14px 14px 0;
+}
+
+.nutri-report-doc-head .nutri-card-head {
+  padding-bottom: 2px;
+}
+
+.nutri-nav-block .nutri-nav {
+  padding: 4px;
 }

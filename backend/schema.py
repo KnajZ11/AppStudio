@@ -14,8 +14,10 @@ BLOCK_TYPES = (
     "embed", "shortcuts", "chat", "cart", "timer", "faq",
     "form", "booking", "calculator", "checklist", "poll", "counter", "notes",
     "steps", "reviews", "botCommands",
-    "nutritionPlate", "nutritionDiary", "nutritionSupplements", "nutritionReminders",
-    "nutritionReport", "nutritionProfile",
+    "nutritionNav", "nutritionDate", "nutritionPlate", "nutritionFoodLog", "nutritionMealSupplements",
+    "nutritionDaySummary", "nutritionDiaryMeals", "nutritionSupplements", "nutritionSupplementsDay",
+    "nutritionRemindersForm", "nutritionRemindersList", "nutritionReportControls", "nutritionReportDoc",
+    "nutritionProfileCard", "nutritionLabs", "nutritionDoctor", "nutritionReset", "nutritionDoctorFooter",
 )
 KINDS = ("site", "app", "miniapp", "bot")
 SCOPES = ("project", "order")
@@ -562,12 +564,24 @@ PROP_VALIDATORS = {
     "steps": _props_steps,
     "reviews": _props_reviews,
     "botCommands": _props_bot_commands,
+    "nutritionNav": _props_nutrition,
+    "nutritionDate": _props_nutrition,
     "nutritionPlate": _props_nutrition,
-    "nutritionDiary": _props_nutrition,
+    "nutritionFoodLog": _props_nutrition,
+    "nutritionMealSupplements": _props_nutrition,
+    "nutritionDaySummary": _props_nutrition,
+    "nutritionDiaryMeals": _props_nutrition,
     "nutritionSupplements": _props_nutrition,
-    "nutritionReminders": _props_nutrition,
-    "nutritionReport": _props_nutrition,
-    "nutritionProfile": _props_nutrition,
+    "nutritionSupplementsDay": _props_nutrition,
+    "nutritionRemindersForm": _props_nutrition,
+    "nutritionRemindersList": _props_nutrition,
+    "nutritionReportControls": _props_nutrition,
+    "nutritionReportDoc": _props_nutrition,
+    "nutritionProfileCard": _props_nutrition,
+    "nutritionLabs": _props_nutrition,
+    "nutritionDoctor": _props_nutrition,
+    "nutritionReset": _props_nutrition,
+    "nutritionDoctorFooter": _props_nutrition,
 }
 
 

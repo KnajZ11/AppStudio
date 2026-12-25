@@ -137,6 +137,7 @@ function EmptyPage({ locked, onAdd }) {
 function SortableBlock({
   block,
   app,
+  page,
   selected,
   locked,
   canResize,
@@ -172,7 +173,7 @@ function SortableBlock({
         if (!locked) onSelect(block.id);
       }}
     >
-      <BlockView block={block} app={app} mode="edit" onNavigate={onNavigate} onPickImage={onPickImage} />
+      <BlockView block={block} app={app} page={page} mode="edit" onNavigate={onNavigate} onPickImage={onPickImage} />
       <div className="slot-tools" onClick={(event) => event.stopPropagation()}>
         <button
           type="button"
@@ -310,6 +311,7 @@ export default function Canvas({
                           <SortableBlock
                             block={block}
                             app={app}
+                            page={page}
                             selected={selectedId === block.id}
                             locked={locked}
                             canResize={canResize}
@@ -338,7 +340,7 @@ export default function Canvas({
                 </DndContext>
               )
             ) : (
-              blocks.map((block) => <BlockView key={block.id} block={block} app={app} mode="view" onNavigate={onNavigate} />)
+              blocks.map((block) => <BlockView key={block.id} block={block} app={app} page={page} mode="view" onNavigate={onNavigate} />)
             )}
           </div>
         </div>

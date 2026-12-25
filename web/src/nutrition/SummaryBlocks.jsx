@@ -7,9 +7,46 @@ import {
   updateNutrition,
   useNutrition,
 } from './store.js';
-import { DateNav, NutritionFrame } from './NutritionUI.jsx';
+import { CardHead, NutritionFrame } from './NutritionUI.jsx';
 
-export default function NutritionDiaryBlock({ block, app, mode, onNavigate }) {
+function findPage(app, type) {
+  return app?.pages?.find((page) => (page.blocks || []).some((block) => block.type === type)) || null;
+}
+
+export function NutritionDaySummaryBlock({ block, app, page, mode, onNavigate }) {
+  const props = block.props || {};
+  const edit = mode !== 'view';
+  const state = useNutrition();
+  const protocol = currentProtocol(state);
+  const targets = getDailyTargets(state.profile, protocol);
+  const date = state.ui.currentDate;
+  const fullDay = daySummary(state, date);
+  const diaryPage = findPage(app, 'nutritionDiaryMeals');
+  const showLink = diaryPage && diaryPage.id !== page?.id && onNavigate;
+  return (
+    <NutritionFrame edit={edit}>
+      <section className="nutri-card nutri-day-card">
+        <CardHead title={props.title || 'За день'}>
+          {showLink ? <button type="button" className="nutri-link-btn" onClick={() => onNavigate(diaryPage.id)}>Дневник →</button> : null}
+        </CardHead>
+        <div className="nutri-day-total">
+          <strong>{fullDay.total} г</strong>
+          <span>{targets ? `из ${targets.total} г` : 'норма не рассчитана'}</span>
+        </div>
+        <div className="nutri-sector-bar nutri-bar-big">
+          <span style={{ width: `${targets ? Math.min(100, Math.round((fullDay.total / targets.total) * 100)) : 0}%`, background: 'var(--nutri-accent)' }} />
+        </div>
+        <div className="nutri-day-sectors">
+          {SECTORS.map((sector) => (
+            <span key={sector.id}>{sector.name}: {fullDay.sectors[sector.id]}{targets ? ` / ${targets.sectors[sector.id]}` : ''} г</span>
+          ))}
+        </div>
+      </section>
+    </NutritionFrame>
+  );
+}
+
+export function NutritionDiaryMealsBlock({ block, app, page, mode, onNavigate }) {
   const props = block.props || {};
   const edit = mode !== 'view';
   const state = useNutrition();
@@ -17,13 +54,8 @@ export default function NutritionDiaryBlock({ block, app, mode, onNavigate }) {
   const meals = allowedMeals(protocol);
   const date = state.ui.currentDate;
   const day = getDay(state, date);
-  const targets = getDailyTargets(state.profile, protocol);
-  const fullDay = daySummary(state, date);
-
-  const setDate = (next) => {
-    if (edit) return;
-    updateNutrition((st) => { st.ui.currentDate = next; });
-  };
+  const platePage = findPage(app, 'nutritionPlate');
+  const showLink = platePage && platePage.id !== page?.id && onNavigate;
 
   const removeFood = (mealId, entryId) => {
     updateNutrition((st) => {
@@ -37,11 +69,6 @@ export default function NutritionDiaryBlock({ block, app, mode, onNavigate }) {
       const d = ensureDay(st, date);
       d.supplements[mealId] = (d.supplements[mealId] || []).filter((item) => item.id !== entryId);
     });
-  };
-
-  const goToPlate = () => {
-    const target = app?.pages?.find((page) => (page.blocks || []).some((item) => item.type === 'nutritionPlate'));
-    if (target && onNavigate) onNavigate(target.id);
   };
 
   const blocks = meals.map((meal) => {
@@ -70,28 +97,11 @@ export default function NutritionDiaryBlock({ block, app, mode, onNavigate }) {
   }).filter(Boolean);
 
   return (
-    <NutritionFrame title={props.title} edit={edit} state={state} app={app} onNavigate={onNavigate} activeType="nutritionDiary">
-      <DateNav date={date} onChange={setDate} />
-      <section className="nutri-card nutri-day-card">
-        <div className="nutri-card-head">
-          <h3>За день</h3>
-          <button type="button" className="nutri-link-btn" onClick={goToPlate}>К тарелке →</button>
-        </div>
-        <div className="nutri-day-total">
-          <strong>{fullDay.total} г</strong>
-          <span>{targets ? `из ${targets.total} г` : 'норма не рассчитана'}</span>
-        </div>
-        <div className="nutri-sector-bar nutri-bar-big">
-          <span style={{ width: `${targets ? Math.min(100, Math.round((fullDay.total / targets.total) * 100)) : 0}%`, background: 'var(--nutri-accent)' }} />
-        </div>
-        <div className="nutri-day-sectors">
-          {SECTORS.map((sector) => (
-            <span key={sector.id}>{sector.name}: {fullDay.sectors[sector.id]}{targets ? ` / ${targets.sectors[sector.id]}` : ''} г</span>
-          ))}
-        </div>
-      </section>
+    <NutritionFrame edit={edit}>
       <section className="nutri-card">
-        <div className="nutri-card-head"><h3>Приёмы пищи</h3></div>
+        <CardHead title={props.title || 'Приёмы пищи'}>
+          {showLink ? <button type="button" className="nutri-link-btn" onClick={() => onNavigate(platePage.id)}>К тарелке →</button> : null}
+        </CardHead>
         {blocks.length > 0 ? blocks : (
           <p className="nutri-empty-note">За этот день записей нет. Добавьте еду на странице «Тарелка».</p>
         )}

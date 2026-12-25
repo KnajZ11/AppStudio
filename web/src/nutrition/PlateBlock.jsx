@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react';
-import {
-  SECTORS,
-  allowedMeals,
-  getDailyTargets,
-  mealName,
-} from './protocols.js';
+import { SECTORS, allowedMeals, getDailyTargets, mealName } from './protocols.js';
 import {
   currentProtocol,
-  daySummary,
   ensureDay,
   getDay,
   selectedMealOf,
@@ -16,9 +10,11 @@ import {
   updateNutrition,
   useNutrition,
 } from './store.js';
-import { DateNav, MealChips, NutritionFrame, PlateSvg, ProfileModal } from './NutritionUI.jsx';
+import { CardHead, MealChips, NutritionFrame, PlateSvg, ProfileModal } from './NutritionUI.jsx';
 
-export default function NutritionPlateBlock({ block, app, mode, onNavigate }) {
+const SECTOR_LABELS = { salad: 'Салат', grains: 'Каши', other: 'Остальное' };
+
+export default function NutritionPlateBlock({ block, mode }) {
   const props = block.props || {};
   const edit = mode !== 'view';
   const state = useNutrition();
@@ -31,21 +27,12 @@ export default function NutritionPlateBlock({ block, app, mode, onNavigate }) {
   const entries = day.meals?.[selectedMeal] || [];
   const mealSum = sumEntries(entries);
   const mealTargets = targets?.perMeal?.[selectedMeal] || null;
-  const supplements = day.supplements?.[selectedMeal] || [];
-  const fullDay = daySummary(state, date);
 
   const [profileModal, setProfileModal] = useState(false);
   const [sectorId, setSectorId] = useState(null);
   const [sectorFood, setSectorFood] = useState('');
   const [sectorGrams, setSectorGrams] = useState('');
   const [sectorError, setSectorError] = useState('');
-  const [quickFood, setQuickFood] = useState('');
-  const [quickGrams, setQuickGrams] = useState('');
-  const [quickError, setQuickError] = useState('');
-  const [suppName, setSuppName] = useState('');
-  const [suppDose, setSuppDose] = useState('');
-  const [suppError, setSuppError] = useState('');
-  const [gapText, setGapText] = useState('');
 
   useEffect(() => {
     if (!edit && !state.profile && !state.profileSkipped) setProfileModal(true);
@@ -54,14 +41,6 @@ export default function NutritionPlateBlock({ block, app, mode, onNavigate }) {
   const setMeal = (id) => {
     if (edit) return;
     updateNutrition((st) => { st.ui.selectedMeal = id; });
-    setGapText('');
-  };
-
-  const setDate = (next) => {
-    if (edit) return;
-    updateNutrition((st) => { st.ui.currentDate = next; });
-    setSectorId(null);
-    setGapText('');
   };
 
   const saveProfile = (profile) => {
@@ -121,61 +100,6 @@ export default function NutritionPlateBlock({ block, app, mode, onNavigate }) {
     setSectorError('');
   };
 
-  const addQuickFood = (event) => {
-    event.preventDefault();
-    const food = protocol.foods.find((item) => item.id === quickFood);
-    const grams = Math.round(Number(quickGrams) || 0);
-    if (!food) { setQuickError('Выберите продукт из разрешённых протоколом.'); return; }
-    if (grams <= 0 || grams > 3000) { setQuickError('Укажите граммы от 1 до 3000.'); return; }
-    updateNutrition((st) => {
-      const d = ensureDay(st, date);
-      d.meals[selectedMeal] = d.meals[selectedMeal] || [];
-      d.meals[selectedMeal].push({ id: uid(), foodId: food.id, name: food.name, category: food.category, grams });
-    });
-    setQuickFood('');
-    setQuickGrams('');
-    setQuickError('');
-  };
-
-  const addSupplement = (event) => {
-    event.preventDefault();
-    const name = suppName.trim();
-    const dose = suppDose.trim();
-    if (!name) { setSuppError('Укажите название БАДа.'); return; }
-    updateNutrition((st) => {
-      const d = ensureDay(st, date);
-      d.supplements[selectedMeal] = d.supplements[selectedMeal] || [];
-      d.supplements[selectedMeal].push({ id: uid(), name, dose });
-    });
-    setSuppName('');
-    setSuppDose('');
-    setSuppError('');
-  };
-
-  const removeSupplement = (mealId, id) => {
-    updateNutrition((st) => {
-      const d = ensureDay(st, date);
-      d.supplements[mealId] = (d.supplements[mealId] || []).filter((item) => item.id !== id);
-    });
-  };
-
-  const fillGap = () => {
-    if (!mealTargets) {
-      setGapText('Норма пока не рассчитана — заполните личную карточку.');
-      return;
-    }
-    const parts = SECTORS.map((sector) => {
-      const left = Math.max(0, (mealTargets.sectors?.[sector.id] || 0) - (mealSum.sectors?.[sector.id] || 0));
-      return `${sector.name}: ${left} г`;
-    });
-    setGapText(`Остаток по секторам: ${parts.join(' · ')}`);
-  };
-
-  const goToDiary = () => {
-    const target = app?.pages?.find((page) => (page.blocks || []).some((item) => item.type === 'nutritionDiary'));
-    if (target && onNavigate) onNavigate(target.id);
-  };
-
   const activeSector = SECTORS.find((sector) => sector.id === sectorId) || null;
   const sectorEntries = activeSector ? entries.filter((entry) => entry.category === activeSector.id) : [];
   const sectorFoods = activeSector ? protocol.foods.filter((food) => food.category === activeSector.id) : [];
@@ -183,12 +107,7 @@ export default function NutritionPlateBlock({ block, app, mode, onNavigate }) {
   const sectorTarget = activeSector ? mealTargets?.sectors?.[activeSector.id] ?? null : null;
 
   return (
-    <NutritionFrame title={props.title} edit={edit} state={state} app={app} onNavigate={onNavigate} activeType="nutritionPlate">
-      <div className="nutri-protocol-note">
-        {state.profile ? `${protocol.name} · ${state.profile.name || 'пациент'}` : 'Заполните личную карточку — подберётся протокол и норма'}
-      </div>
-      <DateNav date={date} onChange={setDate} />
-
+    <NutritionFrame edit={edit}>
       {!state.profile ? (
         <div className="nutri-notice">
           <div>
@@ -200,6 +119,7 @@ export default function NutritionPlateBlock({ block, app, mode, onNavigate }) {
       ) : null}
 
       <section className="nutri-card">
+        <CardHead title={props.title || 'Тарелка'} badge={protocol.name} />
         <MealChips meals={meals} value={selectedMeal} onChange={setMeal} />
         <div className="nutri-plate-wrap">
           <PlateSvg protocol={protocol} mealSum={mealSum} mealTargets={mealTargets} onSelect={openSector} interactive={!edit} />
@@ -234,114 +154,6 @@ export default function NutritionPlateBlock({ block, app, mode, onNavigate }) {
               </button>
             );
           })}
-        </div>
-      </section>
-
-      <section className="nutri-card">
-        <div className="nutri-card-head">
-          <h3>Добавить еду</h3>
-          <span className="nutri-badge">{protocol.name}</span>
-        </div>
-        <form className="nutri-food-form" onSubmit={addQuickFood}>
-          <label className="nutri-field">
-            <span>Продукт (только разрешённые)</span>
-            <select className="nutri-input" name="foodId" value={quickFood} onChange={(event) => setQuickFood(event.target.value)}>
-              <option value="">— выберите продукт —</option>
-              {SECTORS.map((sector) => (
-                <optgroup key={sector.id} label={sector.name}>
-                  {protocol.foods.filter((food) => food.category === sector.id).map((food) => (
-                    <option key={food.id} value={food.id}>{food.name}</option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </label>
-          <div className="nutri-food-form-row">
-            <label className="nutri-field nutri-grams-field">
-              <span>Граммы</span>
-              <input className="nutri-input" name="grams" type="number" min="1" max="3000" step="1" placeholder="150" value={quickGrams} onChange={(event) => setQuickGrams(event.target.value)} />
-            </label>
-            <button type="submit" className="nutri-btn nutri-primary">Добавить</button>
-          </div>
-          {quickError ? <div className="nutri-form-error">{quickError}</div> : null}
-        </form>
-        <div className="nutri-food-actions">
-          <button type="button" className="nutri-link-btn" onClick={fillGap} disabled={entries.length === 0}>Рассчитать остаток по секторам</button>
-        </div>
-        {gapText ? <p className="nutri-gap-note">{gapText}</p> : null}
-        {entries.length > 0 ? (
-          <div className="nutri-entry-list">
-            {entries.map((entry) => (
-              <div className="nutri-entry-row" key={entry.id}>
-                <span className="nutri-entry-dot" style={{ background: SECTORS.find((sector) => sector.id === entry.category)?.color || '#999' }} />
-                <span className="nutri-entry-name">{entry.name}</span>
-                <span className="nutri-entry-grams">{entry.grams} г</span>
-                <button type="button" className="nutri-icon-x" aria-label={`Удалить ${entry.name}`} onClick={() => removeFood(selectedMeal, entry.id)}>×</button>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="nutri-empty-note">В приём «{mealName(selectedMeal)}» пока ничего не добавлено.</p>
-        )}
-        <details className="nutri-excluded">
-          <summary>Что исключено протоколом (черновой список)</summary>
-          <ul>
-            {protocol.excluded.map((item) => <li key={item}>{item}</li>)}
-          </ul>
-          <p className="nutri-hint">{protocol.note}</p>
-        </details>
-      </section>
-
-      <section className="nutri-card">
-        <div className="nutri-card-head">
-          <h3>БАДы к приёму «{mealName(selectedMeal)}»</h3>
-          <span className="nutri-badge nutri-badge-soft">по назначению врача</span>
-        </div>
-        {supplements.length > 0 ? (
-          <div className="nutri-entry-list">
-            {supplements.map((item) => (
-              <div className="nutri-entry-row" key={item.id}>
-                <span className="nutri-entry-name">{item.name}</span>
-                <span className="nutri-entry-grams">{item.dose || ''}</span>
-                <button type="button" className="nutri-icon-x" aria-label={`Удалить ${item.name}`} onClick={() => removeSupplement(selectedMeal, item.id)}>×</button>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="nutri-empty-note">БАДы не добавлены.</p>
-        )}
-        <form className="nutri-food-form nutri-supplement-form" onSubmit={addSupplement}>
-          <div className="nutri-form-row">
-            <label className="nutri-field">
-              <span>Название БАДа</span>
-              <input className="nutri-input" name="name" maxLength={80} placeholder="Витамин D" value={suppName} onChange={(event) => setSuppName(event.target.value)} />
-            </label>
-            <label className="nutri-field">
-              <span>Дозировка</span>
-              <input className="nutri-input" name="dose" maxLength={40} placeholder="2000 МЕ" value={suppDose} onChange={(event) => setSuppDose(event.target.value)} />
-            </label>
-          </div>
-          {suppError ? <div className="nutri-form-error">{suppError}</div> : null}
-          <button type="submit" className="nutri-btn nutri-small">Добавить БАД</button>
-        </form>
-      </section>
-
-      <section className="nutri-card nutri-day-card">
-        <div className="nutri-card-head">
-          <h3>За день</h3>
-          <button type="button" className="nutri-link-btn" onClick={goToDiary}>Дневник →</button>
-        </div>
-        <div className="nutri-day-total">
-          <strong>{fullDay.total} г</strong>
-          <span>{targets ? `из ${targets.total} г` : 'норма не рассчитана'}</span>
-        </div>
-        <div className="nutri-sector-bar nutri-bar-big">
-          <span style={{ width: `${targets ? Math.min(100, Math.round((fullDay.total / targets.total) * 100)) : 0}%`, background: 'var(--nutri-accent)' }} />
-        </div>
-        <div className="nutri-day-sectors">
-          {SECTORS.map((sector) => (
-            <span key={sector.id}>{sector.name}: {fullDay.sectors[sector.id]}{targets ? ` / ${targets.sectors[sector.id]}` : ''} г</span>
-          ))}
         </div>
       </section>
 
@@ -419,5 +231,3 @@ export default function NutritionPlateBlock({ block, app, mode, onNavigate }) {
     </NutritionFrame>
   );
 }
-
-const SECTOR_LABELS = { salad: 'Салат', grains: 'Каши', other: 'Остальное' };

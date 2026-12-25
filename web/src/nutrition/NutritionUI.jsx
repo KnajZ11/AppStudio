@@ -5,50 +5,16 @@ import { shiftDate } from './store.js';
 
 export const SECTOR_SHORT = { salad: 'Салат', grains: 'Каши', other: 'Остальное' };
 
-const NAV_ITEMS = [
-  { type: 'nutritionPlate', label: 'Тарелка' },
-  { type: 'nutritionDiary', label: 'Дневник' },
-  { type: 'nutritionSupplements', label: 'БАДы' },
-  { type: 'nutritionReminders', label: 'Напоминания' },
-  { type: 'nutritionReport', label: 'Отчёт' },
-  { type: 'nutritionProfile', label: 'Настройки' },
-];
+export function NutritionFrame({ edit, children }) {
+  return <div className={`nutri${edit ? ' is-edit' : ''}`}>{children}</div>;
+}
 
-export function NutritionFrame({ title, edit, state, app, onNavigate, activeType, children }) {
-  const doctor = state.doctor || {};
-  const hasDoctor = Boolean(doctor.name || doctor.contacts);
-  const navPages = app && onNavigate
-    ? NAV_ITEMS.map((item) => ({ ...item, page: app.pages?.find((page) => (page.blocks || []).some((block) => block.type === item.type)) })).filter((item) => item.page)
-    : [];
+export function CardHead({ title, badge, badgeSoft = false, children }) {
   return (
-    <div className={`nutri${edit ? ' is-edit' : ''}`}>
-      {title ? <h2 className="section-title nutri-title">{title}</h2> : null}
-      {navPages.length > 1 ? (
-        <nav className="nutri-nav" aria-label="Разделы дневника питания">
-          {navPages.map((item) => (
-            <button
-              key={item.type}
-              type="button"
-              className={`nutri-nav-btn${item.type === activeType ? ' is-active' : ''}`}
-              aria-current={item.type === activeType ? 'page' : undefined}
-              onClick={() => { if (item.type !== activeType && onNavigate) onNavigate(item.page.id); }}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-      ) : null}
-      <div className="nutri-stack">{children}</div>
-      <div className="nutri-doctor-footer">
-        {hasDoctor ? (
-          <>
-            <span>Врач:</span> <strong>{doctor.name || '—'}</strong>
-            {doctor.contacts ? ` · ${doctor.contacts}` : ''}
-          </>
-        ) : (
-          'Врач: контакты появятся позже'
-        )}
-      </div>
+    <div className="nutri-card-head">
+      <h3>{title}</h3>
+      {children}
+      {badge ? <span className={`nutri-badge${badgeSoft ? ' nutri-badge-soft' : ''}`}>{badge}</span> : null}
     </div>
   );
 }

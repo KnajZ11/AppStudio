@@ -1,23 +1,17 @@
 import { useState } from 'react';
 import { allowedMeals, mealName } from './protocols.js';
-import {
-  currentProtocol,
-  uid,
-  updateNutrition,
-  useNutrition,
-} from './store.js';
-import { NutritionFrame } from './NutritionUI.jsx';
+import { currentProtocol, uid, updateNutrition, useNutrition } from './store.js';
+import { CardHead, NutritionFrame } from './NutritionUI.jsx';
 
 const TYPE_NAMES = { meal: 'Приём пищи', water: 'Вода', supplement: 'БАДы', window: 'Окно голодания' };
 const REPEAT_NAMES = { daily: 'каждый день', weekdays: 'будни', weekends: 'выходные', once: 'один раз' };
 
-export default function NutritionRemindersBlock({ block, app, mode, onNavigate }) {
+export function NutritionRemindersFormBlock({ block, mode }) {
   const props = block.props || {};
   const edit = mode !== 'view';
   const state = useNutrition();
   const protocol = currentProtocol(state);
   const meals = allowedMeals(protocol);
-  const reminders = [...(state.reminders || [])].sort((a, b) => String(a.time).localeCompare(String(b.time)));
 
   const [type, setType] = useState('meal');
   const [meal, setMeal] = useState(meals[0]?.id || 'breakfast');
@@ -25,7 +19,6 @@ export default function NutritionRemindersBlock({ block, app, mode, onNavigate }
   const [modeValue, setModeValue] = useState('notification');
   const [repeat, setRepeat] = useState('daily');
   const [error, setError] = useState('');
-
   const mealValue = meals.some((item) => item.id === meal) ? meal : meals[0]?.id || '';
 
   const add = (event) => {
@@ -49,16 +42,10 @@ export default function NutritionRemindersBlock({ block, app, mode, onNavigate }
     setError('');
   };
 
-  const remove = (id) => {
-    updateNutrition((st) => {
-      st.reminders = (st.reminders || []).filter((item) => item.id !== id);
-    });
-  };
-
   return (
-    <NutritionFrame title={props.title} edit={edit} state={state} app={app} onNavigate={onNavigate} activeType="nutritionReminders">
+    <NutritionFrame edit={edit}>
       <section className="nutri-card">
-        <div className="nutri-card-head"><h3>Новое напоминание</h3></div>
+        <CardHead title={props.title || 'Новое напоминание'} />
         <form className="nutri-form-stack" onSubmit={add}>
           <div className="nutri-form-row">
             <label className="nutri-field">
@@ -110,12 +97,26 @@ export default function NutritionRemindersBlock({ block, app, mode, onNavigate }
           В черновике напоминания хранятся на устройстве. Фоновые уведомления и будильник требуют установленного приложения (Android/iOS); в браузере напоминание сработает, пока приложение открыто.
         </p>
       </section>
+    </NutritionFrame>
+  );
+}
 
+export function NutritionRemindersListBlock({ block, mode }) {
+  const props = block.props || {};
+  const edit = mode !== 'view';
+  const state = useNutrition();
+  const reminders = [...(state.reminders || [])].sort((a, b) => String(a.time).localeCompare(String(b.time)));
+
+  const remove = (id) => {
+    updateNutrition((st) => {
+      st.reminders = (st.reminders || []).filter((item) => item.id !== id);
+    });
+  };
+
+  return (
+    <NutritionFrame edit={edit}>
       <section className="nutri-card">
-        <div className="nutri-card-head">
-          <h3>Мои напоминания</h3>
-          <span className="nutri-badge nutri-badge-soft">{reminders.length}</span>
-        </div>
+        <CardHead title={props.title || 'Мои напоминания'} badge={String(reminders.length)} badgeSoft />
         {reminders.length === 0 ? (
           <p className="nutri-empty-note">Напоминаний пока нет.</p>
         ) : (
