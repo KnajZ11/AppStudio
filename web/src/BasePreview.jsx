@@ -94,7 +94,7 @@ export default function BasePreview({ item, onLaunch, onOpenFolder }) {
     return (
       <div className="base-body base-preview-body">
         <div className={`base-preview-frame-wrap${preview.frame === 'phone' ? ' is-phone' : ''}`}>
-          <iframe className="base-preview-frame" title={`Интерфейс: ${item.name}`} src={preview.url} />
+          <iframe className="base-preview-frame" title={`Интерфейс: ${item.name}`} src={preview.url} allow="serial; bluetooth; fullscreen" />
         </div>
       </div>
     );
