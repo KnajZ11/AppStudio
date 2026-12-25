@@ -87,12 +87,12 @@ export default function Sidebar({
       </div>
 
       <div className="side-head">
-        <span>Приложения</span>
+        <span>Проекты и заказы</span>
         {apps.length > 0 ? <span className="side-count">{apps.length}</span> : null}
       </div>
 
       {apps.length > 0 ? (
-        <div className="scope-filter" role="group" aria-label="Показать приложения">
+        <div className="scope-filter" role="group" aria-label="Показать проекты и заказы">
           {SCOPE_FILTERS.map((option) => (
             <button
               key={option.id}
@@ -108,7 +108,7 @@ export default function Sidebar({
         </div>
       ) : null}
 
-      <nav className="app-list" aria-label="Приложения">
+      <nav className="app-list" aria-label="Проекты и заказы">
         {apps.length === 0 ? (
           <div className="side-empty">Пока пусто. Создайте первое приложение — его соберёт агент или вы мышкой.</div>
         ) : visibleApps.length === 0 ? (
@@ -119,7 +119,7 @@ export default function Sidebar({
             const initial = (app.name || '?').trim().charAt(0).toUpperCase() || '?';
             const scope = scopeInfo(app.scope);
             return (
-              <div key={app.id} className={`app-item${active ? ' is-active' : ''}`}>
+              <div key={app.id} className={`app-item is-scope-${scope.id}${active ? ' is-active' : ''}`}>
                 <button
                   type="button"
                   className="app-select"
@@ -132,7 +132,7 @@ export default function Sidebar({
                   <span className="app-text">
                     <span className="app-name">{app.name}</span>
                     <span className="app-sub">
-                      <span className={`scope-pill is-${scope.id}`}>{scope.label}</span>
+                      <span className={`scope-pill is-${scope.id}`} title={scope.hint}>{scope.label}</span>
                       <span className="app-sub-rest">
                         {kindInfo(app.kind).label}
                         {app.pages ? ` · ${app.pages} стр.` : ''}

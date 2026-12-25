@@ -111,6 +111,22 @@
   background: rgba(255, 255, 255, 0.1);
 }
 
+.app-item.is-scope-project {
+  box-shadow: inset 3px 0 0 rgba(255, 255, 255, 0.16);
+}
+
+.app-item.is-scope-order {
+  box-shadow: inset 3px 0 0 #e2a24b;
+}
+
+.app-item.is-scope-order:hover {
+  background: rgba(232, 166, 70, 0.12);
+}
+
+.app-item.is-scope-order.is-active {
+  background: rgba(232, 166, 70, 0.18);
+}
+
 .app-select {
   flex: 1;
   min-width: 0;
@@ -173,23 +189,38 @@
 }
 
 .scope-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   flex: none;
-  padding: 2px 5px;
-  border-radius: 4px;
-  font-size: 9.5px;
+  padding: 3px 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 10px;
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0.01em;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.scope-pill::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .scope-pill.is-project {
   background: rgba(255, 255, 255, 0.08);
-  color: #c2c1b8;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #d6d4cc;
 }
 
 .scope-pill.is-order {
-  background: rgba(232, 166, 70, 0.2);
-  color: #f1c27a;
+  background: rgba(232, 166, 70, 0.22);
+  border-color: rgba(232, 166, 70, 0.42);
+  color: #f6c580;
 }
 
 .scope-filter {
