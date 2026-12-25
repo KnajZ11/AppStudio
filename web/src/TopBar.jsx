@@ -1,4 +1,5 @@
-import { AlertCircle, Check, Eye, Loader2, Monitor, Pencil, Plus, Redo2, Save, Smartphone, Trash2, Undo2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { AlertCircle, Check, ChevronLeft, ChevronRight, Eye, Loader2, Monitor, Pencil, Plus, Redo2, Save, Smartphone, Trash2, Undo2 } from 'lucide-react';
 import { kindInfo } from './kinds';
 import { scopeInfo } from './scopes';
 
@@ -22,6 +23,63 @@ export default function TopBar({
 }) {
   const kind = kindInfo(app.kind);
   const scope = scopeInfo(app.scope);
+  const tabsRef = useRef(null);
+  const [tabsScroll, setTabsScroll] = useState({ overflow: false, left: false, right: false });
+
+  useEffect(() => {
+    const el = tabsRef.current;
+    if (!el) return undefined;
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      const next = {
+        overflow: max > 2,
+        left: el.scrollLeft > 2,
+        right: el.scrollLeft < max - 2,
+      };
+      setTabsScroll((prev) => (prev.overflow === next.overflow && prev.left === next.left && prev.right === next.right ? prev : next));
+    };
+    const onWheel = (event) => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      if (el.scrollWidth - el.clientWidth <= 2) return;
+      el.scrollLeft += event.deltaY;
+      event.preventDefault();
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    el.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('resize', update);
+    let observer;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(update);
+      observer.observe(el);
+    }
+    return () => {
+      el.removeEventListener('scroll', update);
+      el.removeEventListener('wheel', onWheel);
+      window.removeEventListener('resize', update);
+      if (observer) observer.disconnect();
+    };
+  }, [app.pages.length]);
+
+  useEffect(() => {
+    const el = tabsRef.current;
+    if (!el) return;
+    const active = el.querySelector('.page-tab.is-active');
+    if (!active) return;
+    const elRect = el.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    const activeLeft = activeRect.left - elRect.left + el.scrollLeft;
+    const left = activeLeft - (el.clientWidth - activeRect.width) / 2;
+    const target = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, left));
+    if (Math.abs(el.scrollLeft - target) > 0.5) el.scrollTo({ left: target, behavior: 'smooth' });
+  }, [page.id, app.pages.length]);
+
+  const scrollTabs = (direction) => {
+    const el = tabsRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * Math.max(120, Math.round(el.clientWidth * 0.6)), behavior: 'smooth' });
+  };
+
   return (
     <header className="topbar">
       <div className="topbar-left">
@@ -46,30 +104,56 @@ export default function TopBar({
           <Trash2 size={15} />
         </button>
         <span className="topbar-sep" />
-        <div className="page-tabs" role="tablist" aria-label="Страницы">
-          {app.pages.map((item) => (
+        <div className="page-tabs-wrap">
+          {tabsScroll.overflow ? (
             <button
               type="button"
-              role="tab"
-              key={item.id}
-              aria-selected={item.id === page.id}
-              className={`page-tab${item.id === page.id ? ' is-active' : ''}`}
-              title={item.title || 'Без названия'}
-              onClick={() => onSelectPage(item.id)}
+              className="page-tabs-arrow"
+              title="Пролистать страницы влево"
+              aria-label="Пролистать страницы влево"
+              disabled={!tabsScroll.left}
+              onClick={() => scrollTabs(-1)}
             >
-              {item.title || 'Без названия'}
+              <ChevronLeft size={15} />
             </button>
-          ))}
-          <button
-            type="button"
-            className="icon-btn page-add"
-            title="Добавить страницу"
-            aria-label="Добавить страницу"
-            disabled={locked || app.pages.length >= 30}
-            onClick={onAddPage}
-          >
-            <Plus size={16} />
-          </button>
+          ) : null}
+          <div className="page-tabs" role="tablist" aria-label="Страницы" ref={tabsRef}>
+            {app.pages.map((item) => (
+              <button
+                type="button"
+                role="tab"
+                key={item.id}
+                aria-selected={item.id === page.id}
+                className={`page-tab${item.id === page.id ? ' is-active' : ''}`}
+                title={item.title || 'Без названия'}
+                onClick={() => onSelectPage(item.id)}
+              >
+                {item.title || 'Без названия'}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="icon-btn page-add"
+              title="Добавить страницу"
+              aria-label="Добавить страницу"
+              disabled={locked || app.pages.length >= 30}
+              onClick={onAddPage}
+            >
+              <Plus size={16} />
+            </button>
+          </div>
+          {tabsScroll.overflow ? (
+            <button
+              type="button"
+              className="page-tabs-arrow"
+              title="Пролистать страницы вправо"
+              aria-label="Пролистать страницы вправо"
+              disabled={!tabsScroll.right}
+              onClick={() => scrollTabs(1)}
+            >
+              <ChevronRight size={15} />
+            </button>
+          ) : null}
         </div>
       </div>
 

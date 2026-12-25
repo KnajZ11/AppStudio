@@ -646,13 +646,48 @@
   background: var(--line);
 }
 
+.page-tabs-wrap {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.page-tabs-arrow {
+  flex: none;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.page-tabs-arrow:hover:not(:disabled) {
+  background: var(--panel-soft);
+  color: var(--ink);
+}
+
+.page-tabs-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .page-tabs {
   display: flex;
   align-items: center;
   gap: 2px;
+  flex: 1 1 auto;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
 
 .page-tabs::-webkit-scrollbar {
@@ -836,4 +871,11 @@
 .boot-error p {
   margin: 0;
   color: var(--ink-2);
+}
+
+/* Полоса страниц: на узких окнах освобождаем место для вкладок и стрелок прокрутки */
+@media (max-width: 1620px) {
+  .topbar .save-state {
+    display: none;
+  }
 }
