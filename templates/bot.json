@@ -1,0 +1,117 @@
+{
+  "slug": "bot",
+  "title": "Чат-бот записи",
+  "description": "Окно чата, быстрые ответы и блоки-подсказки — для Telegram-бота услуг",
+  "accent": "#2563EB",
+  "app": {
+    "version": 1,
+    "kind": "bot",
+    "name": "Чат-бот записи",
+    "theme": {
+      "bg": "#FFFFFF",
+      "text": "#1C1B19",
+      "surface": "#F3F0E9",
+      "accent": "#2563EB",
+      "font": "sans"
+    },
+    "pages": [
+      {
+        "id": "p_main",
+        "title": "Главная",
+        "blocks": [
+          {
+            "id": "b_hero01",
+            "type": "hero",
+            "props": {
+              "eyebrow": "Чат-бот",
+              "title": "Запись без переписки вручную",
+              "subtitle": "Бот показывает свободное время, принимает заявку и напоминает о визите.",
+              "image": "",
+              "buttonLabel": "Как это работает",
+              "buttonTarget": {
+                "kind": "page",
+                "pageId": "p_how",
+                "url": ""
+              }
+            },
+            "style": {}
+          },
+          {
+            "id": "b_chat01",
+            "type": "chat",
+            "props": {
+              "title": "Так выглядит диалог",
+              "botName": "Бот записи",
+              "greeting": "Здравствуйте! Покажу свободное время и запишу на консультацию.",
+              "replies": [
+                "Записаться",
+                "Свободное время",
+                "Задать вопрос"
+              ],
+              "buttonLabel": "",
+              "buttonTarget": {
+                "kind": "",
+                "pageId": "",
+                "url": ""
+              }
+            },
+            "style": {}
+          }
+        ]
+      },
+      {
+        "id": "p_how",
+        "title": "Как это работает",
+        "blocks": [
+          {
+            "id": "b_head01",
+            "type": "heading",
+            "props": {
+              "text": "Три шага"
+            },
+            "style": {}
+          },
+          {
+            "id": "b_cards01",
+            "type": "cards",
+            "props": {
+              "title": "",
+              "columns": "3",
+              "items": [
+                {
+                  "title": "1. Выбор",
+                  "text": "Клиент пишет боту и выбирает свободный слот.",
+                  "meta": ""
+                },
+                {
+                  "title": "2. Заявка",
+                  "text": "Заявка приходит специалисту, клиент получает подтверждение.",
+                  "meta": ""
+                },
+                {
+                  "title": "3. Визит",
+                  "text": "Бот напоминает о записи и возвращает клиента позже.",
+                  "meta": ""
+                }
+              ]
+            },
+            "style": {}
+          },
+          {
+            "id": "b_btn01",
+            "type": "button",
+            "props": {
+              "label": "На главную",
+              "target": {
+                "kind": "page",
+                "pageId": "p_main",
+                "url": ""
+              }
+            },
+            "style": {}
+          }
+        ]
+      }
+    ]
+  }
+}

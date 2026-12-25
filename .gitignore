@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Секреты и локальные настройки
+.env
+.env.*
+
+# Зависимости и сборка интерфейса
+web/node_modules/
+
+# Пользовательские данные Мастерской (приложения, основы, бэкапы)
+projects/
+bases/
+backups/
+
+# Сборка exe
+/build/
+/dist/
+/Мастерская.exe
+*.spec
+*.log
+
+# Черновики документов
+docs/_drafts/

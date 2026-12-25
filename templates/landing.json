@@ -1,0 +1,76 @@
+{
+  "slug": "landing",
+  "title": "Лендинг услуг",
+  "description": "Обложка, преимущества и контакты — для услуги или мастера",
+  "accent": "#1D5C4A",
+  "app": {
+    "version": 1,
+    "kind": "site",
+    "name": "Лендинг",
+    "theme": { "bg": "#FFFFFF", "text": "#1C1B19", "surface": "#F3F0E9", "accent": "#1D5C4A", "font": "sans" },
+    "pages": [
+      {
+        "id": "p_main",
+        "title": "Главная",
+        "blocks": [
+          {
+            "id": "b_hero01",
+            "type": "hero",
+            "props": {
+              "eyebrow": "Название дела",
+              "title": "Коротко о том, чем вы полезны",
+              "subtitle": "Одно-два предложения: что вы делаете, для кого и почему к вам идут.",
+              "image": "",
+              "buttonLabel": "Связаться",
+              "buttonTarget": { "kind": "page", "pageId": "p_contacts", "url": "" }
+            },
+            "style": {}
+          },
+          {
+            "id": "b_cards01",
+            "type": "cards",
+            "props": {
+              "title": "Что вы получите",
+              "columns": "3",
+              "items": [
+                { "title": "Первое", "text": "Опишите первую услугу или преимущество.", "meta": "" },
+                { "title": "Второе", "text": "Второе направление в одну-две строки.", "meta": "" },
+                { "title": "Третье", "text": "Третье направление или условие работы.", "meta": "" }
+              ]
+            },
+            "style": {}
+          },
+          {
+            "id": "b_list01",
+            "type": "list",
+            "props": {
+              "title": "Почему именно вы",
+              "items": ["Опыт и понятный подход", "Прозрачные сроки и цены", "Связь без долгих ожиданий"]
+            },
+            "style": {}
+          }
+        ]
+      },
+      {
+        "id": "p_contacts",
+        "title": "Контакты",
+        "blocks": [
+          { "id": "b_head01", "type": "heading", "props": { "text": "Контакты" }, "style": {} },
+          { "id": "b_text01", "type": "text", "props": { "text": "Напишите или позвоните — отвечу в течение дня." }, "style": {} },
+          {
+            "id": "b_cont01",
+            "type": "contacts",
+            "props": { "title": "Связаться", "text": "", "phone": "", "telegram": "", "email": "", "address": "" },
+            "style": {}
+          },
+          {
+            "id": "b_btn01",
+            "type": "button",
+            "props": { "label": "На главную", "target": { "kind": "page", "pageId": "p_main", "url": "" } },
+            "style": {}
+          }
+        ]
+      }
+    ]
+  }
+}
