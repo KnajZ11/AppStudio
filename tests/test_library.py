@@ -96,6 +96,20 @@ class LibraryTests(unittest.TestCase):
             library.preview_file("one", ".git/config")
         self.assertEqual(library.preview_info("three")["preview"]["kind"], "static")
 
+    def test_hidden_item_stays_for_preview_but_not_in_catalog(self):
+        path = self.bases / "registry.json"
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        raw["items"].append({
+            "id": "five", "name": "Скрытое", "category": "mobile", "path": str(self.app_dir),
+            "preview": {"kind": "static", "entry": "web/index.html"}, "hidden": True,
+        })
+        path.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+        self.assertNotIn("five", {item["id"] for item in library.list_items()})
+        preview = library.preview_info("five")["preview"]
+        self.assertEqual(preview["kind"], "static")
+        self.assertEqual(preview["url"], "/base-preview/five/web/index.html")
+        self.assertTrue(library.preview_file("five", "web/index.html").is_file())
+
     def test_remove_item_keeps_folder_and_backup(self):
         result = library.remove_item("one")
         self.assertTrue(result["ok"])

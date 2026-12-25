@@ -76,6 +76,7 @@ def _read_items() -> list[dict]:
             "launch": str(item.get("launch") or ""),
             "source": str(item.get("source") or ""),
             "preview": item.get("preview") if isinstance(item.get("preview"), dict) else None,
+            "hidden": bool(item.get("hidden")),
         })
     return clean
 
@@ -243,6 +244,8 @@ def _launch_target(item: dict, folder: Path) -> Path | None:
 def list_items() -> list[dict]:
     result = []
     for item in _read_items():
+        if item.get("hidden"):
+            continue
         folder = Path(item["path"])
         exists = folder.is_dir()
         result.append({
