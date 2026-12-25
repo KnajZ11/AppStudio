@@ -12,6 +12,8 @@ ID_RE = re.compile(r"^[A-Za-z0-9_-]{3,40}$")
 BLOCK_TYPES = (
     "hero", "heading", "text", "image", "button", "cards", "list", "contacts", "divider",
     "embed", "shortcuts", "chat", "cart", "timer", "faq",
+    "form", "booking", "calculator", "checklist", "poll", "counter", "notes",
+    "steps", "reviews", "botCommands",
 )
 KINDS = ("site", "app", "miniapp", "bot")
 SCOPES = ("project", "order")
@@ -32,6 +34,12 @@ MAX_SHORTCUTS = 8
 MAX_CHAT_REPLIES = 6
 MAX_CART_ITEMS = 12
 MAX_FAQ_ITEMS = 10
+MAX_BOOKING_SERVICES = 6
+MAX_CHECKLIST_ITEMS = 12
+MAX_POLL_OPTIONS = 6
+MAX_STEPS = 8
+MAX_REVIEWS = 8
+MAX_BOT_COMMANDS = 15
 BASE_ID_RE = re.compile(r"^[a-z0-9-]{2,40}$")
 EMBED_PREFIXES = ("http://127.0.0.1:", "http://localhost:", "/base-preview/")
 DEFAULT_FONT = "sans"
@@ -309,6 +317,148 @@ def _props_faq(raw: dict, where: str) -> dict:
     return {"title": _text(raw.get("title", ""), f"{where}.title", 120), "items": items}
 
 
+def _list_lines(raw: Any, where: str, limit: int, max_len: int) -> list[str]:
+    if not isinstance(raw, list):
+        _fail(where, "нужен массив строк")
+    if len(raw) > limit:
+        _fail(where, f"не больше {limit} пунктов")
+    out = []
+    for i, item in enumerate(raw):
+        text = _text(item, f"{where}[{i}]", max_len)
+        if text:
+            out.append(text)
+    return out
+
+
+def _props_form(raw: dict, where: str) -> dict:
+    keys = ("title", "text", "nameLabel", "phoneLabel", "commentLabel", "buttonLabel", "successText", "buttonTarget")
+    _check_keys(raw, where, keys)
+    return {
+        "title": _text(raw.get("title", ""), f"{where}.title", 120),
+        "text": _text(raw.get("text", ""), f"{where}.text", 300),
+        "nameLabel": _text(raw.get("nameLabel", ""), f"{where}.nameLabel", 40),
+        "phoneLabel": _text(raw.get("phoneLabel", ""), f"{where}.phoneLabel", 40),
+        "commentLabel": _text(raw.get("commentLabel", ""), f"{where}.commentLabel", 40),
+        "buttonLabel": _text(raw.get("buttonLabel", ""), f"{where}.buttonLabel", 60),
+        "successText": _text(raw.get("successText", ""), f"{where}.successText", 200),
+        "buttonTarget": _target(raw.get("buttonTarget"), f"{where}.buttonTarget"),
+    }
+
+
+def _props_booking(raw: dict, where: str) -> dict:
+    _check_keys(raw, where, ("title", "text", "services", "buttonLabel", "successText", "buttonTarget"))
+    return {
+        "title": _text(raw.get("title", ""), f"{where}.title", 120),
+        "text": _text(raw.get("text", ""), f"{where}.text", 300),
+        "services": _list_lines(raw.get("services", []), f"{where}.services", MAX_BOOKING_SERVICES, 60),
+        "buttonLabel": _text(raw.get("buttonLabel", ""), f"{where}.buttonLabel", 60),
+        "successText": _text(raw.get("successText", ""), f"{where}.successText", 200),
+        "buttonTarget": _target(raw.get("buttonTarget"), f"{where}.buttonTarget"),
+    }
+
+
+def _props_calculator(raw: dict, where: str) -> dict:
+    _check_keys(raw, where, ("title", "text", "priceLabel", "price", "quantityLabel", "currency", "buttonLabel", "buttonTarget"))
+    return {
+        "title": _text(raw.get("title", ""), f"{where}.title", 120),
+        "text": _text(raw.get("text", ""), f"{where}.text", 300),
+        "priceLabel": _text(raw.get("priceLabel", ""), f"{where}.priceLabel", 60),
+        "price": _text(raw.get("price", ""), f"{where}.price", 20),
+        "quantityLabel": _text(raw.get("quantityLabel", ""), f"{where}.quantityLabel", 60),
+        "currency": _text(raw.get("currency", "BYN"), f"{where}.currency", 10),
+        "buttonLabel": _text(raw.get("buttonLabel", ""), f"{where}.buttonLabel", 60),
+        "buttonTarget": _target(raw.get("buttonTarget"), f"{where}.buttonTarget"),
+    }
+
+
+def _props_checklist(raw: dict, where: str) -> dict:
+    _check_keys(raw, where, ("title", "text", "items"))
+    return {
+        "title": _text(raw.get("title", ""), f"{where}.title", 120),
+        "text": _text(raw.get("text", ""), f"{where}.text", 300),
+        "items": _list_lines(raw.get("items", []), f"{where}.items", MAX_CHECKLIST_ITEMS, 120),
+    }
+
+
+def _props_poll(raw: dict, where: str) -> dict:
+    _check_keys(raw, where, ("title", "question", "options", "note"))
+    return {
+        "title": _text(raw.get("title", ""), f"{where}.title", 120),
+        "question": _text(raw.get("question", ""), f"{where}.question", 200),
+        "options": _list_lines(raw.get("options", []), f"{where}.options", MAX_POLL_OPTIONS, 80),
+        "note": _text(raw.get("note", ""), f"{where}.note", 200),
+    }
+
+
+def _props_counter(raw: dict, where: str) -> dict:
+    _check_keys(raw, where, ("title", "text", "unit", "step"))
+    return {
+        "title": _text(raw.get("title", ""), f"{where}.title", 120),
+        "text": _text(raw.get("text", ""), f"{where}.text", 300),
+        "unit": _text(raw.get("unit", ""), f"{where}.unit", 20),
+        "step": _text(raw.get("step", "1"), f"{where}.step", 10),
+    }
+
+
+def _props_notes(raw: dict, where: str) -> dict:
+    _check_keys(raw, where, ("title", "text", "placeholder"))
+    return {
+        "title": _text(raw.get("title", ""), f"{where}.title", 120),
+        "text": _text(raw.get("text", ""), f"{where}.text", 300),
+        "placeholder": _text(raw.get("placeholder", ""), f"{where}.placeholder", 120),
+    }
+
+
+def _props_steps(raw: dict, where: str) -> dict:
+    _check_keys(raw, where, ("title", "items"))
+    items_raw = raw.get("items", [])
+    if not isinstance(items_raw, list):
+        _fail(f"{where}.items", "нужен массив шагов")
+    if len(items_raw) > MAX_STEPS:
+        _fail(f"{where}.items", f"не больше {MAX_STEPS} шагов")
+    items = []
+    for i, item in enumerate(items_raw):
+        iw = f"{where}.items[{i}]"
+        if not isinstance(item, dict):
+            _fail(iw, "нужен объект {title, text}")
+        _check_keys(item, iw, ("title", "text"))
+        items.append({
+            "title": _text(item.get("title", ""), f"{iw}.title", 80),
+            "text": _text(item.get("text", ""), f"{iw}.text", 300),
+        })
+    return {"title": _text(raw.get("title", ""), f"{where}.title", 120), "items": items}
+
+
+def _props_reviews(raw: dict, where: str) -> dict:
+    _check_keys(raw, where, ("title", "items"))
+    items_raw = raw.get("items", [])
+    if not isinstance(items_raw, list):
+        _fail(f"{where}.items", "нужен массив отзывов")
+    if len(items_raw) > MAX_REVIEWS:
+        _fail(f"{where}.items", f"не больше {MAX_REVIEWS} отзывов")
+    items = []
+    for i, item in enumerate(items_raw):
+        iw = f"{where}.items[{i}]"
+        if not isinstance(item, dict):
+            _fail(iw, "нужен объект {name, text, meta}")
+        _check_keys(item, iw, ("name", "text", "meta"))
+        items.append({
+            "name": _text(item.get("name", ""), f"{iw}.name", 60),
+            "text": _text(item.get("text", ""), f"{iw}.text", 300),
+            "meta": _text(item.get("meta", ""), f"{iw}.meta", 40),
+        })
+    return {"title": _text(raw.get("title", ""), f"{where}.title", 120), "items": items}
+
+
+def _props_bot_commands(raw: dict, where: str) -> dict:
+    _check_keys(raw, where, ("title", "botName", "items"))
+    return {
+        "title": _text(raw.get("title", ""), f"{where}.title", 120),
+        "botName": _text(raw.get("botName", ""), f"{where}.botName", 60),
+        "items": _list_lines(raw.get("items", []), f"{where}.items", MAX_BOT_COMMANDS, 120),
+    }
+
+
 def _props_divider(raw: dict, where: str) -> dict:
     _check_keys(raw, where, ())
     return {}
@@ -395,6 +545,16 @@ PROP_VALIDATORS = {
     "cart": _props_cart,
     "timer": _props_timer,
     "faq": _props_faq,
+    "form": _props_form,
+    "booking": _props_booking,
+    "calculator": _props_calculator,
+    "checklist": _props_checklist,
+    "poll": _props_poll,
+    "counter": _props_counter,
+    "notes": _props_notes,
+    "steps": _props_steps,
+    "reviews": _props_reviews,
+    "botCommands": _props_bot_commands,
 }
 
 

@@ -4,6 +4,18 @@ import CartBlock from './CartBlock';
 import EmbedBlock from './EmbedBlock';
 import FaqBlock from './FaqBlock';
 import { IMAGE_TYPES } from './imageFile';
+import {
+  BookingBlock,
+  BotCommandsBlock,
+  CalculatorBlock,
+  ChecklistBlock,
+  CounterBlock,
+  FormBlock,
+  NotesBlock,
+  PollBlock,
+  ReviewsBlock,
+  StepsBlock,
+} from './ToolBlocks';
 import { resolveBlockColors } from './theme';
 import TimerBlock from './TimerBlock';
 
@@ -260,6 +272,26 @@ export default function BlockView({ block, app, mode = 'view', onNavigate, onPic
     } else {
       content = <FaqBlock block={block} mode={mode} />;
     }
+  } else if (block.type === 'form') {
+    content = <FormBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
+  } else if (block.type === 'booking') {
+    content = <BookingBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
+  } else if (block.type === 'calculator') {
+    content = <CalculatorBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
+  } else if (block.type === 'checklist') {
+    content = <ChecklistBlock block={block} app={app} mode={mode} />;
+  } else if (block.type === 'poll') {
+    content = <PollBlock block={block} app={app} mode={mode} />;
+  } else if (block.type === 'counter') {
+    content = <CounterBlock block={block} app={app} mode={mode} />;
+  } else if (block.type === 'notes') {
+    content = <NotesBlock block={block} app={app} mode={mode} />;
+  } else if (block.type === 'steps') {
+    content = <StepsBlock block={block} />;
+  } else if (block.type === 'reviews') {
+    content = <ReviewsBlock block={block} />;
+  } else if (block.type === 'botCommands') {
+    content = <BotCommandsBlock block={block} />;
   } else if (block.type === 'list') {
     const items = (props.items || []).filter((item) => String(item || '').trim());
     if (items.length === 0 && !props.title) {

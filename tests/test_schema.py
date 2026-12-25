@@ -189,5 +189,32 @@ class SchemaTests(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "не больше 10"):
             schema.validate_app(bad_faq)
 
+    def test_project_tools_blocks(self):
+        blocks = [
+            {"id": "b_form01", "type": "form", "props": {}},
+            {"id": "b_book01", "type": "booking", "props": {"services": ["A", "B"]}},
+            {"id": "b_calc01", "type": "calculator", "props": {"price": "20"}},
+            {"id": "b_check01", "type": "checklist", "props": {"items": ["a", "b"]}},
+            {"id": "b_poll01", "type": "poll", "props": {"question": "Q", "options": ["A", "B"]}},
+            {"id": "b_cnt01", "type": "counter", "props": {"unit": "шт."}},
+            {"id": "b_note01", "type": "notes", "props": {"placeholder": "x"}},
+            {"id": "b_step01", "type": "steps", "props": {"items": [{"title": "1", "text": "x"}]}},
+            {"id": "b_rev01", "type": "reviews", "props": {"items": [{"name": "A", "text": "x"}]}},
+            {"id": "b_bot01", "type": "botCommands", "props": {"items": ["/start — старт"]}},
+        ]
+        app = schema.validate_app(make_app(*blocks))
+        self.assertEqual(len(app["pages"][0]["blocks"]), 10)
+        self.assertEqual(app["pages"][0]["blocks"][1]["props"]["services"], ["A", "B"])
+        self.assertEqual(app["pages"][0]["blocks"][7]["props"]["items"][0]["title"], "1")
+        bad_booking = make_app({"id": "b_book02", "type": "booking", "props": {"services": ["x"] * 7}})
+        with self.assertRaisesRegex(ValidationError, "не больше 6"):
+            schema.validate_app(bad_booking)
+        bad_poll = make_app({"id": "b_poll02", "type": "poll", "props": {"options": ["x"] * 7}})
+        with self.assertRaisesRegex(ValidationError, "не больше 6"):
+            schema.validate_app(bad_poll)
+        bad_steps = make_app({"id": "b_step02", "type": "steps", "props": {"items": [{"title": "x"}] * 9}})
+        with self.assertRaisesRegex(ValidationError, "не больше 8"):
+            schema.validate_app(bad_steps)
+
 if __name__ == "__main__":
     unittest.main()

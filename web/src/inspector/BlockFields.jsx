@@ -389,17 +389,17 @@ function FaqItemsField({ items, onChange, onSnapshot }) {
   );
 }
 
-function ListField({ items, onChange, onSnapshot }) {
+function ListField({ items, label = 'Пункты', placeholder = 'Пункт списка', max = 12, onChange, onSnapshot }) {
   const list = Array.isArray(items) ? items : [];
   return (
     <div className="field">
-      <span className="field-label">Пункты</span>
+      <span className="field-label">{label}</span>
       <div className="repeat-list">
         {list.map((item, index) => (
           <div className="repeat-item repeat-item-row" key={index}>
             <input
               className="input"
-              placeholder="Пункт списка"
+              placeholder={placeholder}
               maxLength={200}
               value={item}
               onFocus={onSnapshot}
@@ -419,7 +419,7 @@ function ListField({ items, onChange, onSnapshot }) {
           </div>
         ))}
       </div>
-      {list.length < 12 ? (
+      {list.length < max ? (
         <button
           type="button"
           className="ui-btn ui-btn-small ui-btn-ghost add-item-btn"
@@ -431,7 +431,137 @@ function ListField({ items, onChange, onSnapshot }) {
           <Plus size={14} /> Добавить пункт
         </button>
       ) : (
-        <div className="field-hint">В списке не больше 12 пунктов.</div>
+        <div className="field-hint">В списке не больше {max} пунктов.</div>
+      )}
+    </div>
+  );
+}
+
+function StepsItemsField({ items, onChange, onSnapshot }) {
+  const list = Array.isArray(items) ? items : [];
+  const update = (index, patch) => onChange(list.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+  return (
+    <div className="field">
+      <span className="field-label">Шаги</span>
+      <div className="repeat-list">
+        {list.map((item, index) => (
+          <div className="repeat-item" key={index}>
+            <div className="repeat-item-head">
+              <span>Шаг {index + 1}</span>
+              <button
+                type="button"
+                className="icon-btn icon-btn-small danger"
+                title="Убрать шаг"
+                onClick={() => {
+                  onSnapshot();
+                  onChange(list.filter((_, i) => i !== index));
+                }}
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+            <input
+              className="input"
+              placeholder="Название шага"
+              maxLength={80}
+              value={item.title || ''}
+              onFocus={onSnapshot}
+              onChange={(event) => update(index, { title: event.target.value })}
+            />
+            <textarea
+              className="input"
+              rows={2}
+              placeholder="Описание"
+              maxLength={300}
+              value={item.text || ''}
+              onFocus={onSnapshot}
+              onChange={(event) => update(index, { text: event.target.value })}
+            />
+          </div>
+        ))}
+      </div>
+      {list.length < 8 ? (
+        <button
+          type="button"
+          className="ui-btn ui-btn-small ui-btn-ghost add-item-btn"
+          onClick={() => {
+            onSnapshot();
+            onChange([...list, { title: '', text: '' }]);
+          }}
+        >
+          <Plus size={14} /> Добавить шаг
+        </button>
+      ) : (
+        <div className="field-hint">Не больше 8 шагов.</div>
+      )}
+    </div>
+  );
+}
+
+function ReviewsItemsField({ items, onChange, onSnapshot }) {
+  const list = Array.isArray(items) ? items : [];
+  const update = (index, patch) => onChange(list.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+  return (
+    <div className="field">
+      <span className="field-label">Отзывы</span>
+      <div className="repeat-list">
+        {list.map((item, index) => (
+          <div className="repeat-item" key={index}>
+            <div className="repeat-item-head">
+              <span>Отзыв {index + 1}</span>
+              <button
+                type="button"
+                className="icon-btn icon-btn-small danger"
+                title="Убрать отзыв"
+                onClick={() => {
+                  onSnapshot();
+                  onChange(list.filter((_, i) => i !== index));
+                }}
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+            <input
+              className="input"
+              placeholder="Имя клиента"
+              maxLength={60}
+              value={item.name || ''}
+              onFocus={onSnapshot}
+              onChange={(event) => update(index, { name: event.target.value })}
+            />
+            <textarea
+              className="input"
+              rows={2}
+              placeholder="Текст отзыва"
+              maxLength={300}
+              value={item.text || ''}
+              onFocus={onSnapshot}
+              onChange={(event) => update(index, { text: event.target.value })}
+            />
+            <input
+              className="input"
+              placeholder="Роль или город"
+              maxLength={40}
+              value={item.meta || ''}
+              onFocus={onSnapshot}
+              onChange={(event) => update(index, { meta: event.target.value })}
+            />
+          </div>
+        ))}
+      </div>
+      {list.length < 8 ? (
+        <button
+          type="button"
+          className="ui-btn ui-btn-small ui-btn-ghost add-item-btn"
+          onClick={() => {
+            onSnapshot();
+            onChange([...list, { name: '', text: '', meta: '' }]);
+          }}
+        >
+          <Plus size={14} /> Добавить отзыв
+        </button>
+      ) : (
+        <div className="field-hint">Не больше 8 отзывов.</div>
       )}
     </div>
   );
@@ -555,7 +685,23 @@ export default function BlockFields({ block, app, actions }) {
       );
     }
     if (field.type === 'list') {
-      return <ListField key={field.key} items={props[field.key]} onChange={(value) => patch(field.key, value)} {...common} />;
+      return (
+        <ListField
+          key={field.key}
+          items={props[field.key]}
+          label={field.label}
+          placeholder={field.placeholder}
+          max={field.max}
+          onChange={(value) => patch(field.key, value)}
+          {...common}
+        />
+      );
+    }
+    if (field.type === 'stepsItems') {
+      return <StepsItemsField key={field.key} items={props[field.key]} onChange={(value) => patch(field.key, value)} {...common} />;
+    }
+    if (field.type === 'reviewsItems') {
+      return <ReviewsItemsField key={field.key} items={props[field.key]} onChange={(value) => patch(field.key, value)} {...common} />;
     }
     if (field.type === 'shortcuts') {
       return (

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlignCenter,
   AlignLeft,
@@ -6,7 +6,9 @@ import {
   Copy,
   MousePointer2,
   Palette,
+  Plus,
   Trash2,
+  Wrench,
   Upload,
   X,
 } from 'lucide-react';
@@ -17,6 +19,7 @@ import { SCOPES, scopeInfo } from './scopes';
 import { BG_OPTIONS, FG_OPTIONS, FONT_OPTIONS, THEME_COLORS, THEME_PRESETS } from './theme';
 import { ColorRow, Segmented } from './inspector/controls';
 import BlockFields from './inspector/BlockFields';
+import InspectorTools from './InspectorTools';
 
 const SIZE_OPTIONS = [
   { value: 's', label: 'S', title: 'Компактный блок' },
@@ -193,6 +196,80 @@ function ThemeBackgroundField({ value, uploadImage, onSnapshot, onChange }) {
   );
 }
 
+function AppNameField({ app, actions, locked }) {
+  const [value, setValue] = useState(app.name || '');
+  useEffect(() => {
+    setValue(app.name || '');
+  }, [app.id, app.name]);
+
+  const commit = async () => {
+    const clean = value.trim();
+    if (!clean || clean === app.name) {
+      setValue(app.name || '');
+      return;
+    }
+    try {
+      await actions.renameApp(app.id, clean);
+    } catch (err) {
+      actions.showToast(err.message, 'error');
+      setValue(app.name || '');
+    }
+  };
+
+  return (
+    <label className="field">
+      <span className="field-label">Название приложения</span>
+      <input
+        className="input"
+        type="text"
+        value={value}
+        maxLength={60}
+        disabled={locked}
+        onFocus={() => actions.snapshot()}
+        onChange={(event) => setValue(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+        }}
+      />
+    </label>
+  );
+}
+
+function EmptyBlockPanel({ onTools, onApp }) {
+  return (
+    <>
+      <div className="insp-head">
+        <span className="insp-badge"><MousePointer2 size={17} strokeWidth={1.9} /></span>
+        <div className="insp-head-text">
+          <div className="insp-title">Блок</div>
+          <div className="insp-crumb">Ничего не выбрано</div>
+        </div>
+      </div>
+      <fieldset className="plain-fieldset insp-fieldset">
+        <div className="insp-scroll">
+          <div className="insp-empty">
+            <span className="insp-empty-icon"><MousePointer2 size={22} /></span>
+            <strong>Выберите блок на холсте</strong>
+            <p>Нажмите на блок, чтобы изменить текст, цвет, размер и порядок. Или добавьте новый инструмент из библиотеки.</p>
+            <div className="insp-empty-actions">
+              <button type="button" className="ui-btn ui-btn-small ui-btn-primary" onClick={onTools}>
+                <Wrench size={14} /> Инструменты
+              </button>
+              <button type="button" className="ui-btn ui-btn-small" onClick={onApp}>
+                <Palette size={14} /> Оформление
+              </button>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+    </>
+  );
+}
+
 function ThemePanel({ app, page, actions, locked }) {
   const kind = kindInfo(app.kind);
   const scope = scopeInfo(app.scope);
@@ -216,13 +293,16 @@ function ThemePanel({ app, page, actions, locked }) {
           <Palette size={17} strokeWidth={1.9} />
         </span>
         <div className="insp-head-text">
-          <div className="insp-title">Оформление</div>
+          <div className="insp-title">Приложение</div>
           <div className="insp-crumb">{app.name}</div>
         </div>
       </div>
       <fieldset className="plain-fieldset insp-fieldset" disabled={locked}>
         <div className="insp-scroll">
-          <div className="insp-section-title first">Назначение</div>
+          <div className="insp-section-title first">Приложение</div>
+          <AppNameField app={app} actions={actions} locked={locked} />
+
+          <div className="insp-section-title">Назначение</div>
           <Segmented
             options={scopeOptions}
             value={app.scope || 'project'}
@@ -299,7 +379,30 @@ function ThemePanel({ app, page, actions, locked }) {
             onChange={(value) => actions.patchTheme({ backgroundImage: value })}
           />
 
-          <div className="insp-section-title">Страница</div>
+          <div className="insp-section-title">Страницы</div>
+          <div className="pages-list">
+            {app.pages.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`pages-select${item.id === page.id ? ' is-active' : ''}`}
+                onClick={() => actions.selectPage(item.id)}
+              >
+                <span className="pages-num">{index + 1}</span>
+                <span>{item.title || 'Без названия'}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="ui-btn ui-btn-small"
+            disabled={locked || app.pages.length >= 30}
+            onClick={() => actions.addPage()}
+          >
+            <Plus size={14} /> Добавить страницу
+          </button>
+
+          <div className="insp-section-title">Текущая страница</div>
           <label className="field">
             <span className="field-label">Название вкладки</span>
             <input
@@ -349,13 +452,52 @@ function ThemePanel({ app, page, actions, locked }) {
   );
 }
 
+const INSPECTOR_TABS = [
+  { id: 'block', label: 'Блок' },
+  { id: 'app', label: 'Приложение' },
+  { id: 'tools', label: 'Инструменты' },
+];
+
 export default function Inspector({ app, page, block, actions, locked }) {
+  const [tab, setTab] = useState(block ? 'block' : 'app');
+
+  useEffect(() => {
+    if (!block?.id) return;
+    setTab((prev) => (prev === 'app' ? 'block' : prev));
+  }, [block?.id]);
+
   return (
-    <aside className="inspector" aria-label="Свойства">
-      {block ? (
-        <BlockPanel app={app} page={page} block={block} actions={actions} locked={locked} />
-      ) : (
+    <aside className="inspector" aria-label="Панель приложения">
+      <div className="insp-tabs" role="tablist" aria-label="Разделы правой панели">
+        {INSPECTOR_TABS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.id}
+            className={tab === item.id ? 'is-active' : ''}
+            onClick={() => setTab(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      {tab === 'block' ? (
+        block ? (
+          <BlockPanel app={app} page={page} block={block} actions={actions} locked={locked} />
+        ) : (
+          <EmptyBlockPanel onTools={() => setTab('tools')} onApp={() => setTab('app')} />
+        )
+      ) : tab === 'app' ? (
         <ThemePanel app={app} page={page} actions={actions} locked={locked} />
+      ) : (
+        <InspectorTools
+          app={app}
+          page={page}
+          actions={actions}
+          locked={locked}
+          onAdded={() => setTab('block')}
+        />
       )}
     </aside>
   );
