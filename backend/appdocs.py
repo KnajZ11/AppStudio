@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-TEMPLATE = """# Приложение «__APP_NAME__» — Мастерская
+TEMPLATE = """# Приложение «__APP_NAME__» — AppStudio
 
 Тип приложения: __APP_KIND_LABEL__ (`__APP_KIND__`).
 Назначение: __APP_SCOPE_LABEL__ (`__APP_SCOPE__`).

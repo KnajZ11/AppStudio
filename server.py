@@ -1,7 +1,7 @@
-"""Мастерская (AppStudio) — локальное приложение для сборки сайтов, программ и чат-ботов из блоков.
+"""AppStudio — локальное приложение для сборки сайтов, программ и чат-ботов из блоков.
 
 Запуск: python server.py [--port 4782] [--no-open]
-Собранный exe: Мастерская.exe (данные — рядом с exe, интерфейс — внутри сборки).
+Собранный exe: AppStudio.exe (данные — рядом с exe, интерфейс — внутри сборки).
 Сервер слушает только 127.0.0.1.
 """
 from __future__ import annotations
@@ -48,7 +48,7 @@ def show_error(message: str) -> None:
         try:
             import ctypes
 
-            ctypes.windll.user32.MessageBoxW(0, message, "Мастерская", 0x10)
+            ctypes.windll.user32.MessageBoxW(0, message, "AppStudio", 0x10)
         except Exception:
             pass
 
@@ -116,7 +116,7 @@ def open_app_window(url: str):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Мастерская приложений (локальный сервер)")
+    parser = argparse.ArgumentParser(description="AppStudio приложений (локальный сервер)")
     parser.add_argument("--port", type=int, default=config.DEFAULT_PORT)
     parser.add_argument("--no-open", action="store_true", help="не открывать окно приложения")
     args = parser.parse_args()
@@ -142,7 +142,7 @@ def main() -> int:
         show_error(f"Не удалось запустить сервер: {exc}")
         return 1
     url = f"http://{config.HOST}:{port}/"
-    print(f"Мастерская запущена: {url}")
+    print(f"AppStudio запущена: {url}")
     window = None
     if not args.no_open:
         window = open_app_window(url)
@@ -165,5 +165,5 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception as exc:  # последняя страховка для windowed-exe
-        show_error(f"Мастерская не смогла запуститься: {exc}")
+        show_error(f"AppStudio не смогла запуститься: {exc}")
         sys.exit(1)

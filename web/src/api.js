@@ -8,7 +8,7 @@ async function request(method, path, body) {
   try {
     response = await fetch(path, options);
   } catch {
-    throw new Error('Нет связи с Мастерской. Проверьте, что сервер запущен.');
+    throw new Error('Нет связи с AppStudio. Проверьте, что сервер запущен.');
   }
   const text = await response.text();
   let data = null;

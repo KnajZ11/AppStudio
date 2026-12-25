@@ -396,6 +396,7 @@
   width: 340px;
   max-height: calc(100vh - 24px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
   border-radius: 14px;
   border: 1px solid var(--line);

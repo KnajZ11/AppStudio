@@ -1,4 +1,4 @@
-"""Готовые приложения-основы Мастерской: реестр bases/registry.json, открытие папок и запуск."""
+"""Готовые приложения-основы AppStudio: реестр bases/registry.json, открытие папок и запуск."""
 from __future__ import annotations
 
 import json

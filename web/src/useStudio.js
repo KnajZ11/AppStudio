@@ -219,7 +219,7 @@ export function useStudio() {
       putPageId(app.pages[0]?.id || null);
       putSelectedId(null);
       putSaveState('saved');
-      document.title = `${app.name} — Мастерская`;
+      document.title = `${app.name} — AppStudio`;
       try {
         localStorage.setItem(LAST_APP_KEY, id);
       } catch {
@@ -309,7 +309,7 @@ export function useStudio() {
     setApps((prev) => prev.map((a) => (a.id === id ? { ...a, name: saved.name } : a)));
     if (currentIdRef.current === id && docRef.current.app) {
       putDoc({ ...docRef.current, app: { ...docRef.current.app, name: saved.name } });
-      document.title = `${saved.name} — Мастерская`;
+      document.title = `${saved.name} — AppStudio`;
     }
     return saved;
   }, [putDoc]);
@@ -324,7 +324,7 @@ export function useStudio() {
       putSelectedId(null);
       putChat(EMPTY_CHAT);
       putSaveState('saved');
-      document.title = 'Мастерская';
+      document.title = 'AppStudio';
       try {
         localStorage.removeItem(LAST_APP_KEY);
       } catch {
@@ -534,7 +534,7 @@ export function useStudio() {
       if (!app.pages.some((page) => page.id === pageIdRef.current)) putPageId(app.pages[0]?.id || null);
       if (selectedIdRef.current && !findBlock(app, selectedIdRef.current)) putSelectedId(null);
       setApps((prev) => prev.map((a) => (a.id === id ? { ...a, name: app.name, kind: app.kind, scope: app.scope, pages: app.pages.length, valid: true } : a)));
-      document.title = `${app.name} — Мастерская`;
+      document.title = `${app.name} — AppStudio`;
     } catch (err) {
       showToast('Агент оставил некорректный app.json: ' + err.message, 'error');
     }

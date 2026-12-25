@@ -1,7 +1,7 @@
-"""Сборка Мастерская.exe (PyInstaller, onefile, windowed).
+"""Сборка AppStudio.exe (PyInstaller, onefile, windowed).
 
 Запуск: python scripts\\build_exe.py
-Результат: Мастерская.exe в корне папки AppStudio.
+Результат: AppStudio.exe в корне папки AppStudio.
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def main() -> int:
             "--icon",
             str(ROOT / "app.ico"),
             "--name",
-            "Мастерская",
+            "AppStudio",
             "--distpath",
             str(out / "dist"),
             "--workpath",
@@ -42,8 +42,8 @@ def main() -> int:
             str(ROOT / "server.py"),
         ]
         subprocess.run(cmd, check=True)
-        built = out / "dist" / "Мастерская.exe"
-        target = ROOT / "Мастерская.exe"
+        built = out / "dist" / "AppStudio.exe"
+        target = ROOT / "AppStudio.exe"
         shutil.copyfile(built, target)
         print("Готово:", target, f"({round(target.stat().st_size / 1024 / 1024, 1)} МБ)")
     finally:

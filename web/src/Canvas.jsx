@@ -232,16 +232,30 @@ export default function Canvas({
 
   const openPalette = useCallback((index, rect) => {
     const PANEL_WIDTH = 340;
-    const PANEL_HEIGHT = 470;
+    const ITEM_HEIGHT = 52;
+    const HEADER_HEIGHT = 44;
     const GAP = 8;
     const MARGIN = 12;
     const maxLeft = Math.max(MARGIN, window.innerWidth - PANEL_WIDTH - MARGIN);
     const left = Math.min(maxLeft, Math.max(MARGIN, rect.left + rect.width / 2 - PANEL_WIDTH / 2));
-    let top = rect.bottom + GAP;
-    if (top + PANEL_HEIGHT > window.innerHeight - MARGIN) {
-      top = Math.max(MARGIN, rect.top - PANEL_HEIGHT - GAP);
+    const fullHeight = window.innerHeight - MARGIN * 2;
+    const estimated = Math.min(BLOCK_LIST.length * ITEM_HEIGHT + HEADER_HEIGHT, fullHeight);
+    const belowTop = rect.bottom + GAP;
+    const belowSpace = window.innerHeight - belowTop - MARGIN;
+    const aboveSpace = rect.top - GAP - MARGIN;
+    let top;
+    let maxHeight;
+    if (belowSpace >= estimated) {
+      top = belowTop;
+      maxHeight = estimated;
+    } else if (aboveSpace >= estimated) {
+      top = rect.top - GAP - estimated;
+      maxHeight = estimated;
+    } else {
+      top = MARGIN;
+      maxHeight = fullHeight;
     }
-    setPalette({ index, left, top });
+    setPalette({ index, left, top, maxHeight });
   }, []);
 
   useEffect(() => {
@@ -333,7 +347,7 @@ export default function Canvas({
       {palette ? (
         <>
           <div className="palette-backdrop" onMouseDown={() => setPalette(null)} />
-          <div className="palette" style={{ left: palette.left, top: palette.top }} role="menu" aria-label="Добавить блок">
+          <div className="palette" style={{ left: palette.left, top: palette.top, maxHeight: palette.maxHeight }} role="menu" aria-label="Добавить блок">
             <div className="palette-head">Добавить блок</div>
             {BLOCK_LIST.map((def) => (
               <button

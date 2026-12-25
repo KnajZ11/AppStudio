@@ -192,7 +192,7 @@ class ChatManager:
             transcript = self._load(app_id)
             session_id = transcript.get("ocSessionId")
             if not session_id or not opencode.session_exists(session_id):
-                session_id = opencode.create_session(f"Мастерская: {app['name']}", folder)
+                session_id = opencode.create_session(f"AppStudio: {app['name']}", folder)
                 transcript = self._load(app_id)
                 transcript["ocSessionId"] = session_id
                 self._write(app_id, transcript)

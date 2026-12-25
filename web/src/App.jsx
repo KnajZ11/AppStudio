@@ -162,7 +162,7 @@ export default function App() {
       <div className="boot">
         <div className="boot-card">
           <span className="spinner" />
-          <span>Загружаем Мастерскую…</span>
+          <span>Загружаем AppStudio…</span>
         </div>
       </div>
     );
@@ -172,7 +172,7 @@ export default function App() {
     return (
       <div className="boot">
         <div className="boot-card boot-error">
-          <h1>Не удалось открыть Мастерскую</h1>
+          <h1>Не удалось открыть AppStudio</h1>
           <p>{boot.error}</p>
           <button type="button" className="ui-btn ui-btn-primary" onClick={() => window.location.reload()}>
             Повторить

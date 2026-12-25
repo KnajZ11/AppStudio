@@ -10,7 +10,7 @@ __pycache__/
 # Зависимости и сборка интерфейса
 web/node_modules/
 
-# Пользовательские данные Мастерской (приложения, основы, бэкапы)
+# Пользовательские данные AppStudio (приложения, основы, бэкапы)
 projects/
 bases/
 backups/
@@ -18,7 +18,7 @@ backups/
 # Сборка exe
 /build/
 /dist/
-/Мастерская.exe
+/AppStudio.exe
 *.spec
 *.log
 

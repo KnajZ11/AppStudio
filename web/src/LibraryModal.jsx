@@ -49,7 +49,7 @@ export default function LibraryModal({ items, templates, onClose, onCreateFromTe
               <span className="library-count">{templates.length}</span>
             </div>
             <p className="library-note">
-              Шаблоны Мастерской и ваши сохранённые основы. Нажмите на карточку — откроется создание приложения с готовыми страницами, блоками и картинками.
+              Шаблоны AppStudio и ваши сохранённые основы. Нажмите на карточку — откроется создание приложения с готовыми страницами, блоками и картинками.
             </p>
             <div className="template-grid library-templates">
               {templates.map((tpl) => (
@@ -138,7 +138,7 @@ export default function LibraryModal({ items, templates, onClose, onCreateFromTe
                         type="button"
                         className="ui-btn ui-btn-small ui-btn-primary"
                         disabled={!item.exists}
-                        title="Создать редактируемое приложение Мастерской из этой основы"
+                        title="Создать редактируемое приложение AppStudio из этой основы"
                         onClick={() => onOpenEditor(item)}
                       >
                         <SquarePen size={14} /> В конструкторе

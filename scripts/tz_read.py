@@ -5,7 +5,7 @@
     python scripts\\tz_read.py "путь\\к\\заполненному ТЗ.docx"
     python scripts\\tz_read.py "ТЗ.docx" --out brief.md
 
-По этому файлу собирается черновик в Мастерской (или передаётся агенту).
+По этому файлу собирается черновик в AppStudio (или передаётся агенту).
 """
 from __future__ import annotations
 

@@ -81,7 +81,7 @@ export default function Sidebar({
           <i />
         </span>
         <div className="brand-text">
-          <div className="brand-name">Мастерская</div>
+          <div className="brand-name">AppStudio</div>
           <div className="brand-sub">сборка приложений</div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-"""HTTP-слой Мастерской: JSON API и раздача собранного интерфейса. Только 127.0.0.1."""
+"""HTTP-слой AppStudio: JSON API и раздача собранного интерфейса. Только 127.0.0.1."""
 from __future__ import annotations
 
 import json
