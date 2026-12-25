@@ -18,6 +18,14 @@ import {
 } from './ToolBlocks';
 import { resolveBlockColors } from './theme';
 import TimerBlock from './TimerBlock';
+import {
+  NutritionDiaryBlock,
+  NutritionPlateBlock,
+  NutritionProfileBlock,
+  NutritionRemindersBlock,
+  NutritionReportBlock,
+  NutritionSupplementsBlock,
+} from './nutrition';
 
 function targetIsValid(target, app) {
   if (!target) return false;
@@ -422,6 +430,18 @@ export default function BlockView({ block, app, mode = 'view', onNavigate, onPic
         </div>
       );
     }
+  } else if (block.type === 'nutritionPlate') {
+    content = <NutritionPlateBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
+  } else if (block.type === 'nutritionDiary') {
+    content = <NutritionDiaryBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
+  } else if (block.type === 'nutritionSupplements') {
+    content = <NutritionSupplementsBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
+  } else if (block.type === 'nutritionReminders') {
+    content = <NutritionRemindersBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
+  } else if (block.type === 'nutritionReport') {
+    content = <NutritionReportBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
+  } else if (block.type === 'nutritionProfile') {
+    content = <NutritionProfileBlock block={block} app={app} mode={mode} onNavigate={onNavigate} />;
   } else if (block.type === 'divider') {
     content = (
       <div className="blk-inner">

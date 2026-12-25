@@ -14,6 +14,8 @@ BLOCK_TYPES = (
     "embed", "shortcuts", "chat", "cart", "timer", "faq",
     "form", "booking", "calculator", "checklist", "poll", "counter", "notes",
     "steps", "reviews", "botCommands",
+    "nutritionPlate", "nutritionDiary", "nutritionSupplements", "nutritionReminders",
+    "nutritionReport", "nutritionProfile",
 )
 KINDS = ("site", "app", "miniapp", "bot")
 SCOPES = ("project", "order")
@@ -529,6 +531,11 @@ def _props_chat(raw: dict, where: str) -> dict:
     }
 
 
+def _props_nutrition(raw: dict, where: str) -> dict:
+    _check_keys(raw, where, ("title",))
+    return {"title": _text(raw.get("title", ""), f"{where}.title", 120)}
+
+
 PROP_VALIDATORS = {
     "hero": _props_hero,
     "heading": _props_heading,
@@ -555,6 +562,12 @@ PROP_VALIDATORS = {
     "steps": _props_steps,
     "reviews": _props_reviews,
     "botCommands": _props_bot_commands,
+    "nutritionPlate": _props_nutrition,
+    "nutritionDiary": _props_nutrition,
+    "nutritionSupplements": _props_nutrition,
+    "nutritionReminders": _props_nutrition,
+    "nutritionReport": _props_nutrition,
+    "nutritionProfile": _props_nutrition,
 }
 
 

@@ -216,5 +216,19 @@ class SchemaTests(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "не больше 8"):
             schema.validate_app(bad_steps)
 
+    def test_nutrition_domain_blocks(self):
+        types = ("nutritionPlate", "nutritionDiary", "nutritionSupplements", "nutritionReminders", "nutritionReport", "nutritionProfile")
+        blocks = [{"id": f"b_nutri{i}", "type": kind, "props": {"title": "Раздел"}} for i, kind in enumerate(types)]
+        app = schema.validate_app(make_app(*blocks))
+        self.assertEqual([block["type"] for block in app["pages"][0]["blocks"]], list(types))
+        self.assertEqual(app["pages"][0]["blocks"][0]["props"]["title"], "Раздел")
+        bad_extra = make_app({"id": "b_nutri9", "type": "nutritionPlate", "props": {"title": "x", "extra": 1}})
+        with self.assertRaises(ValidationError):
+            schema.validate_app(bad_extra)
+        bad_long = make_app({"id": "b_nutri8", "type": "nutritionReport", "props": {"title": "x" * 121}})
+        with self.assertRaisesRegex(ValidationError, "длиннее 120"):
+            schema.validate_app(bad_long)
+
+
 if __name__ == "__main__":
     unittest.main()

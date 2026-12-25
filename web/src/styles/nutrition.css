@@ -1,0 +1,662 @@
+/* Доменные блоки «Питание»: дневник питания по протоколу. Стили ограничены .nutri. */
+.blk-nutritionPlate,
+.blk-nutritionDiary,
+.blk-nutritionSupplements,
+.blk-nutritionReminders,
+.blk-nutritionReport,
+.blk-nutritionProfile {
+  padding: 18px 16px;
+}
+
+.nutri {
+  --nutri-bg: #f4f1ea;
+  --nutri-panel: #ffffff;
+  --nutri-panel-soft: #f8f5ef;
+  --nutri-ink: #223028;
+  --nutri-ink-2: #5e6d63;
+  --nutri-muted: #879188;
+  --nutri-line: #e2ded3;
+  --nutri-accent: #2f6f4f;
+  --nutri-accent-2: #e1efe6;
+  --nutri-danger: #b42318;
+  --nutri-shadow: 0 8px 24px rgba(34, 48, 40, 0.08);
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--nutri-ink);
+  font: 14px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  text-align: left;
+}
+
+.nutri *,
+.nutri *::before,
+.nutri *::after {
+  box-sizing: border-box;
+}
+
+.nutri.is-edit {
+  pointer-events: none;
+}
+
+.nutri-title {
+  margin: 0;
+}
+
+.nutri-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--nutri-panel);
+  border: 1px solid var(--nutri-line);
+}
+
+.nutri-nav-btn {
+  flex: 1 1 auto;
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--nutri-ink-2);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nutri-nav-btn:hover { background: var(--nutri-panel-soft); }
+.nutri-nav-btn.is-active { background: var(--nutri-accent); color: #fff; }
+
+.nutri-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nutri-protocol-note {
+  color: var(--nutri-ink-2);
+  font-size: 12px;
+  padding: 0 2px;
+}
+
+.nutri-date-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.nutri-date-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--nutri-line);
+  background: var(--nutri-panel);
+  color: var(--nutri-ink-2);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.nutri-date-center {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border-radius: 10px;
+  background: var(--nutri-panel);
+  border: 1px solid var(--nutri-line);
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.nutri-date-center input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.nutri-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff5e2;
+  border: 1px solid #f0dcb5;
+  color: var(--nutri-ink);
+}
+
+.nutri-notice strong { font-size: 13px; }
+.nutri-notice p { margin: 2px 0 0; font-size: 11.5px; color: #7d6338; }
+
+.nutri-card {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--nutri-panel);
+  border: 1px solid var(--nutri-line);
+  box-shadow: var(--nutri-shadow);
+}
+
+.nutri-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nutri-card-head h3 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+
+.nutri-badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--nutri-accent-2);
+  color: var(--nutri-accent);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.nutri-badge-soft {
+  background: var(--nutri-panel-soft);
+  color: var(--nutri-ink-2);
+  border: 1px solid var(--nutri-line);
+}
+
+.nutri-hint {
+  margin: 0;
+  color: var(--nutri-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.nutri-meal-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nutri-meal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--nutri-line);
+  background: var(--nutri-panel-soft);
+  color: var(--nutri-ink-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nutri-meal-chip.is-active {
+  background: var(--nutri-accent);
+  border-color: var(--nutri-accent);
+  color: #fff;
+}
+
+.nutri-meal-chip i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.nutri-plate-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0 2px;
+}
+
+.nutri-plate-svg {
+  width: 252px;
+  height: 252px;
+  max-width: 100%;
+  display: block;
+  filter: drop-shadow(0 12px 18px rgba(34, 48, 40, 0.16));
+}
+
+.nutri-plate-sector {
+  cursor: pointer;
+  transition: filter 0.15s;
+  outline: none;
+}
+
+.nutri.is-edit .nutri-plate-sector { cursor: default; }
+.nutri-plate-sector:hover,
+.nutri-plate-sector:focus-visible { filter: brightness(1.08); }
+.nutri-plate-sector:focus-visible path { stroke: #223028; stroke-width: 3; }
+
+.nutri-plate-label {
+  fill: #fff;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: rgba(18, 35, 24, 0.35);
+  stroke-width: 2.2px;
+  pointer-events: none;
+}
+
+.nutri-plate-caption {
+  font-size: 12.5px;
+  color: var(--nutri-ink-2);
+  text-align: center;
+}
+
+.nutri-plate-caption strong { color: var(--nutri-ink); }
+.nutri-meal-share-note { font-size: 11px; color: var(--nutri-muted); text-align: center; }
+
+.nutri-sector-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nutri-sector-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nutri-sector-row:hover { background: var(--nutri-panel-soft); }
+
+.nutri-sector-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nutri-sector-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.nutri-sector-name i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.nutri-sector-name small { color: var(--nutri-muted); font-weight: 500; }
+
+.nutri-sector-grams {
+  font-size: 12px;
+  color: var(--nutri-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nutri-sector-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--nutri-panel-soft);
+  overflow: hidden;
+  border: 1px solid var(--nutri-line);
+}
+
+.nutri-sector-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.2s;
+}
+
+.nutri-sector-bar.nutri-bar-big { height: 9px; }
+
+.nutri-food-form,
+.nutri-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nutri-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+}
+
+.nutri-field > span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--nutri-ink-2);
+}
+
+.nutri-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--nutri-line);
+  background: var(--nutri-panel-soft);
+  color: var(--nutri-ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.nutri-input:focus {
+  outline: none;
+  border-color: var(--nutri-accent);
+  box-shadow: 0 0 0 3px rgba(47, 111, 79, 0.14);
+  background: #fff;
+}
+
+.nutri-input:disabled { opacity: 0.55; }
+
+.nutri-food-form-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.nutri-grams-field { max-width: 130px; }
+.nutri-form-row { display: flex; gap: 8px; }
+.nutri-form-row.nutri-three .nutri-field:nth-child(1) { flex: 1.6; }
+
+.nutri-form-error {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #fbe9e7;
+  color: var(--nutri-danger);
+  font-size: 12px;
+}
+
+.nutri-form-ok {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--nutri-accent-2);
+  color: var(--nutri-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nutri-empty-note {
+  margin: 0;
+  color: var(--nutri-muted);
+  font-size: 12px;
+}
+
+.nutri-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 10px;
+  border: 1px solid var(--nutri-line);
+  background: var(--nutri-panel-soft);
+  color: var(--nutri-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nutri-btn:hover:not(:disabled) { border-color: var(--nutri-accent); }
+.nutri-btn.nutri-primary { background: var(--nutri-accent); border-color: var(--nutri-accent); color: #fff; }
+.nutri-btn.nutri-ghost { background: transparent; }
+.nutri-btn.nutri-danger { color: var(--nutri-danger); border-color: #ecc5c1; }
+.nutri-btn.nutri-small { height: 34px; padding: 0 11px; font-size: 12px; }
+.nutri-btn:disabled { opacity: 0.45; cursor: default; }
+
+.nutri-link-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--nutri-accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: right;
+}
+
+.nutri-link-btn:disabled { color: var(--nutri-muted); cursor: default; }
+
+.nutri-icon-x {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--nutri-panel-soft);
+  color: var(--nutri-ink-2);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.nutri-icon-x:hover { background: #fbe9e7; color: var(--nutri-danger); }
+
+.nutri-food-actions { display: flex; justify-content: flex-end; }
+
+.nutri-gap-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--nutri-panel-soft);
+  color: var(--nutri-ink-2);
+  font-size: 12px;
+}
+
+.nutri-entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nutri-entry-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--nutri-panel-soft);
+  font-size: 12.5px;
+}
+
+.nutri-supplement-row { background: #f2f7f3; }
+
+.nutri-entry-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.nutri-entry-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nutri-entry-grams {
+  color: var(--nutri-ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nutri-excluded {
+  border-top: 1px dashed var(--nutri-line);
+  padding-top: 8px;
+  font-size: 12px;
+}
+
+.nutri-excluded summary { cursor: pointer; color: var(--nutri-ink-2); font-weight: 600; }
+.nutri-excluded ul { margin: 7px 0 6px; padding-left: 18px; color: var(--nutri-ink-2); line-height: 1.5; }
+
+.nutri-day-total { display: flex; align-items: baseline; gap: 7px; }
+.nutri-day-total strong { font-size: 26px; letter-spacing: -0.02em; }
+.nutri-day-total span { color: var(--nutri-muted); font-size: 12px; }
+.nutri-day-sectors { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--nutri-ink-2); font-size: 11.5px; }
+
+.nutri-diary-meal {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 10px;
+  border-top: 1px solid var(--nutri-line);
+}
+
+.nutri-diary-meal:first-of-type { border-top: 0; padding-top: 0; }
+.nutri-diary-meal h4 { margin: 0; font-size: 13px; }
+
+.nutri-reminder-row {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 38px 9px 10px;
+  border-radius: 10px;
+  background: var(--nutri-panel-soft);
+  font-size: 12.5px;
+}
+
+.nutri-reminder-row .nutri-icon-x { position: absolute; right: 6px; top: 8px; }
+.nutri-reminder-meta { color: var(--nutri-muted); font-size: 11px; }
+
+.nutri-report-controls { display: flex; flex-direction: column; gap: 10px; }
+.nutri-report-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
+.nutri-report-card { padding: 0; overflow: hidden; }
+
+.nutri .report-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  font-size: 12.5px;
+}
+
+.nutri .report-doc h2 { margin: 0; font-size: 18px; }
+.nutri .report-doc h3 { margin: 13px 0 2px; padding-bottom: 3px; border-bottom: 1px solid var(--nutri-line); font-size: 13px; }
+.nutri .report-doc h4 { margin: 8px 0 2px; font-size: 12.5px; }
+.nutri .report-doc p { margin: 0; line-height: 1.5; }
+.nutri .report-meta,
+.nutri .report-disclaimer { color: var(--nutri-muted); font-size: 11px; }
+
+.nutri .report-dl {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 3px 10px;
+  margin: 4px 0;
+}
+
+.nutri .report-dl dt { color: var(--nutri-muted); }
+.nutri .report-dl dd { margin: 0; }
+.nutri .report-total { padding: 7px 9px; border-radius: 8px; background: var(--nutri-panel-soft); }
+
+.nutri .report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.nutri .report-table th,
+.nutri .report-table td { border: 1px solid var(--nutri-line); padding: 4px 6px; text-align: left; }
+.nutri .report-doc ul { margin: 2px 0 4px; padding-left: 17px; }
+
+.nutri-doctor-footer {
+  padding: 4px 4px 2px;
+  color: var(--nutri-muted);
+  font-size: 11px;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.nutri-doctor-footer strong { color: var(--nutri-ink-2); font-weight: 600; }
+
+.nutri-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(20, 32, 25, 0.5);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 12px 0;
+}
+
+.nutri-modal-card {
+  width: min(470px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--nutri-panel);
+  border-radius: 22px 22px 0 0;
+  padding: 18px 16px 20px;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.18);
+  color: var(--nutri-ink);
+}
+
+.nutri-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.nutri-modal-head h2 { margin: 2px 0 0; font-size: 20px; }
+.nutri-eyebrow { color: var(--nutri-accent); font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; }
+.nutri-modal-lead { margin: 6px 0 12px; color: var(--nutri-ink-2); font-size: 12.5px; line-height: 1.5; }
+.nutri-modal-actions { display: flex; gap: 8px; padding-top: 4px; }
+.nutri-modal-actions .nutri-btn { flex: 1; }
+.nutri-sector-modal-dot { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; }
+.nutri-sector-switch { margin-bottom: 2px; }
+.nutri-sector-form { margin-top: 2px; }
+
+.nutri-lab-form { margin-top: 2px; }
+
+@media (max-width: 520px) {
+  .nutri-form-row { flex-wrap: wrap; }
+  .nutri-form-row .nutri-field { min-width: 120px; }
+  .nutri-plate-svg { width: 224px; height: 224px; }
+}

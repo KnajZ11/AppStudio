@@ -2,6 +2,7 @@
 export const TOOL_CATEGORIES = [
   { id: 'all', label: 'Все' },
   { id: 'apps', label: 'Приложения' },
+  { id: 'nutrition', label: 'Питание' },
   { id: 'bots', label: 'Боты' },
   { id: 'sites', label: 'Сайты и лендинги' },
   { id: 'shop', label: 'Магазин' },
@@ -33,6 +34,12 @@ export const TOOL_CATS = {
   steps: ['sites', 'apps', 'bots'],
   reviews: ['sites', 'apps'],
   botCommands: ['bots', 'sites'],
+  nutritionPlate: ['nutrition', 'sites', 'apps', 'bots'],
+  nutritionDiary: ['nutrition', 'sites', 'apps', 'bots'],
+  nutritionSupplements: ['nutrition', 'sites', 'apps', 'bots'],
+  nutritionReminders: ['nutrition', 'sites', 'apps', 'bots'],
+  nutritionReport: ['nutrition', 'sites', 'apps', 'bots'],
+  nutritionProfile: ['nutrition', 'sites', 'apps', 'bots'],
 };
 
 export function isUniversal(type) {

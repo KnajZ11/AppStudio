@@ -10,5 +10,6 @@ import './styles/chat.css';
 import './styles/dialogs.css';
 import './styles/library.css';
 import './styles/baseworkspace.css';
+import './styles/nutrition.css';
 
 createRoot(document.getElementById('root')).render(<App />);
