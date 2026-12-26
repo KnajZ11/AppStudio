@@ -12,8 +12,6 @@ import {
 } from './store.js';
 import { CardHead, MealChips, NutritionFrame, PlateSvg, ProfileModal } from './NutritionUI.jsx';
 
-const SECTOR_LABELS = { salad: 'Салат', grains: 'Каши', other: 'Остальное' };
-
 export default function NutritionPlateBlock({ block, mode }) {
   const props = block.props || {};
   const edit = mode !== 'view';
@@ -178,7 +176,7 @@ export default function NutritionPlateBlock({ block, mode }) {
                   className={`nutri-meal-chip${sector.id === activeSector.id ? ' is-active' : ''}`}
                   onClick={() => switchSector(sector.id)}
                 >
-                  <i style={{ background: sector.color }} />{SECTOR_LABELS[sector.id] || sector.name}
+                  <i style={{ background: sector.color }} />{sector.name}
                 </button>
               ))}
             </div>

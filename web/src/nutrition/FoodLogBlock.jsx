@@ -109,9 +109,13 @@ export default function NutritionFoodLogBlock({ block, mode }) {
         )}
         <details className="nutri-excluded">
           <summary>Что исключено протоколом (черновой список)</summary>
-          <ul>
-            {protocol.excluded.map((item) => <li key={item}>{item}</li>)}
-          </ul>
+          {protocol.excluded.length > 0 ? (
+            <ul>
+              {protocol.excluded.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+          ) : (
+            <p className="nutri-empty-note">Список запрещённых продуктов пока не передан — уточняется у врача.</p>
+          )}
           <p className="nutri-hint">{protocol.note}</p>
         </details>
       </section>

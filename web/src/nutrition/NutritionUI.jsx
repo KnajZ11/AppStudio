@@ -3,7 +3,8 @@ import { DISEASES, SECTORS, SEX_OPTIONS } from './protocols.js';
 import { formatDate } from './report.js';
 import { shiftDate } from './store.js';
 
-export const SECTOR_SHORT = { salad: 'Салат', grains: 'Каши', other: 'Остальное' };
+export const SECTOR_SHORT = { protein: 'Белок', vegetables: 'Овощи', carbs: 'Углеводы', fats: 'Жиры' };
+const SECTOR_START = { protein: -180, vegetables: -90, fats: 0, carbs: 90 };
 
 export function NutritionFrame({ edit, children }) {
   return <div className={`nutri${edit ? ' is-edit' : ''}`}>{children}</div>;
@@ -38,7 +39,7 @@ export function validateProfile(values) {
   if (!name || !age || !height || !weight || !values.disease) {
     return 'Заполните ФИО, возраст, рост, вес и заболевание.';
   }
-  if (age < 1 || age > 120) return 'Возраст — от 1 до 120 лет.';
+  if (age < 25 || age > 75) return 'Возраст — от 25 до 75 лет.';
   if (height < 80 || height > 250) return 'Рост — от 80 до 250 см.';
   if (weight < 20 || weight > 350) return 'Вес — от 20 до 350 кг.';
   return '';
@@ -74,8 +75,8 @@ export function ProfileFields({ values, onChange, idPrefix = 'nutri-prof' }) {
           </select>
         </label>
         <label className="nutri-field" htmlFor={`${idPrefix}-age`}>
-          <span>Возраст</span>
-          <input id={`${idPrefix}-age`} className="nutri-input" name="age" type="number" min="1" max="120" value={values.age} onChange={set('age')} placeholder="34" />
+          <span>Возраст, лет</span>
+          <input id={`${idPrefix}-age`} className="nutri-input" name="age" type="number" min="25" max="75" value={values.age} onChange={set('age')} placeholder="34" />
         </label>
       </div>
       <div className="nutri-form-row">
@@ -97,7 +98,7 @@ export function ProfileFields({ values, onChange, idPrefix = 'nutri-prof' }) {
           ))}
         </select>
       </label>
-      <p className="nutri-hint">По заболеванию автоматически выбирается протокол. Норма еды считается от показателей и протокола; формула черновая и будет уточнена врачом.</p>
+      <p className="nutri-hint">Для клиентов 25–75 лет из России и Беларуси. По заболеванию автоматически выбирается протокол. Норма еды считается от показателей и протокола; формула черновая и будет уточнена врачом.</p>
     </>
   );
 }
@@ -127,7 +128,7 @@ export function ProfileModal({ profile, firstRun, onSave, onSkip }) {
         <p className="nutri-modal-lead">
           Заполните данные — подберём протокол и рассчитаем количество еды. Можно пропустить и заполнить позже в настройках.
         </p>
-        <form className="nutri-form-stack" onSubmit={submit} data-form="nutrition-profile-modal">
+        <form className="nutri-form-stack" onSubmit={submit} noValidate data-form="nutrition-profile-modal">
           <ProfileFields values={values} onChange={change} idPrefix="nutri-modal" />
           {error ? <div className="nutri-form-error">{error}</div> : null}
           <div className="nutri-modal-actions">
@@ -181,12 +182,13 @@ export function PlateSvg({ protocol, mealSum, mealTargets, onSelect, interactive
   const R = 108;
   const GAP = 3.2;
   const groups = [];
-  let angle = -90;
+  let fallbackAngle = -90;
   for (const sector of SECTORS) {
     const share = protocol.plateShares[sector.id] || 0;
+    const angle = SECTOR_START[sector.id] ?? fallbackAngle;
     const start = angle + GAP / 2;
     const end = angle + share * 360 - GAP / 2;
-    angle += share * 360;
+    fallbackAngle = angle + share * 360;
     const [x1, y1] = polar(C, R, start);
     const [x2, y2] = polar(C, R, end);
     const large = end - start > 180 ? 1 : 0;

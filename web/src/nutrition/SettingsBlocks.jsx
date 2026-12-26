@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { resetNutrition, updateNutrition, useNutrition } from './store.js';
+import { currentProtocol, resetNutrition, updateNutrition, useNutrition } from './store.js';
 import {
   CardHead,
   NutritionFrame,
@@ -16,6 +16,7 @@ export function NutritionProfileCardBlock({ block, mode }) {
   const edit = mode !== 'view';
   const state = useNutrition();
   const profile = state.profile;
+  const protocol = currentProtocol(state);
   const [values, setValues] = useState(() => emptyProfileValues(profile));
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -45,9 +46,9 @@ export function NutritionProfileCardBlock({ block, mode }) {
   return (
     <NutritionFrame edit={edit}>
       <section className="nutri-card">
-        <CardHead title={props.title || 'Личная карточка'} badge="Аутоиммунный протокол" />
+        <CardHead title={props.title || 'Личная карточка'} badge={protocol.name} />
         {!profile ? <p className="nutri-hint">Заполните карточку — по заболеванию подберётся протокол, а тарелка начнёт считать норму.</p> : null}
-        <form className="nutri-form-stack" onSubmit={save}>
+        <form className="nutri-form-stack" onSubmit={save} noValidate>
           <ProfileFields values={values} onChange={change} idPrefix="nutri-settings" />
           {error ? <div className="nutri-form-error">{error}</div> : null}
           {notice ? <div className="nutri-form-ok">{notice}</div> : null}
