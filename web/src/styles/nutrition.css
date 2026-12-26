@@ -627,6 +627,14 @@
 
 .nutri-doctor-footer strong { color: var(--nutri-burgundy); font-weight: 600; }
 
+.nutri-version-row {
+  padding: 0 4px 2px;
+  color: var(--nutri-muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+  text-align: center;
+}
+
 .nutri-modal-backdrop {
   position: fixed;
   inset: 0;

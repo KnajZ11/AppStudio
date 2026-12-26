@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   BookmarkPlus,
   ChevronDown,
@@ -9,10 +10,12 @@ import {
   Pencil,
   Plus,
   Trash2,
+  X,
 } from 'lucide-react';
 import { kindInfo } from './kinds';
 import { categoryMeta } from './libraryMeta';
 import { scopeInfo } from './scopes';
+import { APP_VERSION, DEVELOPER_NAME, INSTAGRAM_PERSONAL, INSTAGRAM_WORKS } from './version';
 
 const SCOPE_FILTERS = [
   { id: 'all', label: 'Все' },
@@ -49,6 +52,7 @@ export default function Sidebar({
 }) {
   const [menu, setMenu] = useState(null);
   const [catalogOpen, setCatalogOpen] = useState(true);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const scopeOf = (app) => (app.scope === 'order' ? 'order' : 'project');
   const counts = { all: apps.length, project: 0, order: 0 };
   for (const app of apps) counts[scopeOf(app)] += 1;
@@ -70,6 +74,15 @@ export default function Sidebar({
       window.removeEventListener('keydown', onKey);
     };
   }, [menu]);
+
+  useEffect(() => {
+    if (!aboutOpen) return undefined;
+    const onKey = (event) => {
+      if (event.key === 'Escape') setAboutOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [aboutOpen]);
 
   return (
     <aside className="sidebar">
@@ -246,6 +259,15 @@ export default function Sidebar({
         <button type="button" className="new-app-btn" onClick={onNew}>
           <Plus size={16} /> Новое приложение
         </button>
+        <button type="button" className="side-about-btn" onClick={() => setAboutOpen(true)}>
+          О приложении · v{APP_VERSION}
+        </button>
+        <div className="side-credit">
+          Разработчик:{' '}
+          <a href={INSTAGRAM_PERSONAL} target="_blank" rel="noopener noreferrer">{DEVELOPER_NAME}</a>
+          {' · '}
+          <a href={INSTAGRAM_WORKS} target="_blank" rel="noopener noreferrer">@wild_cat_works</a>
+        </div>
         <div className="side-note">Работает локально · агент на OpenCode</div>
       </div>
 
@@ -297,6 +319,48 @@ export default function Sidebar({
             <Trash2 size={14} /> Удалить
           </button>
         </div>
+      ) : null}
+
+      {aboutOpen ? createPortal(
+        <div
+          className="about-backdrop"
+          role="presentation"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setAboutOpen(false); }}
+        >
+          <div className="about-card" role="dialog" aria-modal="true" aria-label="О приложении AppStudio">
+            <div className="about-head">
+              <div>
+                <div className="about-kicker">О ПРИЛОЖЕНИИ</div>
+                <h2>AppStudio</h2>
+              </div>
+              <button type="button" className="about-close" aria-label="Закрыть" onClick={() => setAboutOpen(false)}>
+                <X size={16} />
+              </button>
+            </div>
+            <span className="about-version">Версия {APP_VERSION}</span>
+            <p className="about-lead">Локальная сборка приложений из блоков: страницы, темы, инструменты и помощник-агент.</p>
+            <div className="about-dev">
+              Разработчик:{' '}
+              <a href={INSTAGRAM_PERSONAL} target="_blank" rel="noopener noreferrer">{DEVELOPER_NAME}</a>
+              <span> · </span>
+              <a href={INSTAGRAM_WORKS} target="_blank" rel="noopener noreferrer">@wild_cat_works</a>
+            </div>
+            <div className="about-tiles">
+              <a className="about-tile" href={INSTAGRAM_PERSONAL} target="_blank" rel="noopener noreferrer">
+                <span className="about-tile-icon">A</span>
+                <strong>{DEVELOPER_NAME}</strong>
+                <small>@andreiradivilko · Instagram</small>
+              </a>
+              <a className="about-tile" href={INSTAGRAM_WORKS} target="_blank" rel="noopener noreferrer">
+                <span className="about-tile-icon">W</span>
+                <strong>@wild_cat_works</strong>
+                <small>Работы и проекты · Instagram</small>
+              </a>
+            </div>
+            <div className="about-foot">Работает локально на этом компьютере</div>
+          </div>
+        </div>,
+        document.body,
       ) : null}
     </aside>
   );

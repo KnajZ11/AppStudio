@@ -1,5 +1,6 @@
 import { useNutrition } from './store.js';
 import { NutritionFrame } from './NutritionUI.jsx';
+import { APP_VERSION } from './version.js';
 
 export default function NutritionDoctorFooterBlock({ mode }) {
   const edit = mode !== 'view';
@@ -18,6 +19,7 @@ export default function NutritionDoctorFooterBlock({ mode }) {
           'Врач: контакты появятся позже'
         )}
       </div>
+      <div className="nutri-version-row">Дневник питания · v{APP_VERSION}</div>
     </NutritionFrame>
   );
 }
